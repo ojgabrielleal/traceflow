@@ -22,8 +22,7 @@ Instruções para agentes de código no **traceflow**. Mantenha este arquivo con
 - Uma spec aprovada em `specs/`.
 - Um teste automatizado falhando.
 
-1. **Especificação (`specs/<feature-slug>/spec.md`):**
-   - Antes de iniciar uma nova spec, peça ao usuário para confirmar/abrir uma branch dedicada a partir da `main` (ex.: `feat/<feature-slug>` ou `fix/<slug>`).
+1. **Especificação (`specs/YYYY-MM-DD-<feature-slug>/spec.md`):**
    - Verifique `specs/` antes de começar. Se não houver spec, redija `spec.md` e **aguarde aprovação do usuário**.
    - Inclua:
      - **Objetivo & Escopo:** com limites explícitos de **Fora de Escopo**.
@@ -31,7 +30,7 @@ Instruções para agentes de código no **traceflow**. Mantenha este arquivo con
      - **Critérios de Aceitação (EARS):**
        - `REQ-1: QUANDO <gatilho/condição>, O SISTEMA DEVE <comportamento esperado>.`
 
-2. **Tarefas (`specs/<feature-slug>/tasks.md`):**
+2. **Tarefas (`specs/YYYY-MM-DD-<feature-slug>/tasks.md`):**
    - Quebre a spec aprovada em tarefas sequenciais, orientadas a testes, mapeadas aos IDs `REQ-*`.
    - Execute uma por vez e atualize o checklist.
 

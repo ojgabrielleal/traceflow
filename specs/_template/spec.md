@@ -1,6 +1,6 @@
 # Spec: <Título da Feature>
 
-- **Slug:** `<feature-slug>`
+- **Slug:** `YYYY-MM-DD-<feature-slug>`
 - **Status:** `Rascunho` | `Aprovada` | `Concluída`
 
 ## 1. Objetivo & Escopo
