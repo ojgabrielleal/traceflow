@@ -22,7 +22,7 @@ Instruções para agentes de código no **traceflow**. Mantenha este arquivo con
 - Uma spec aprovada em `specs/`.
 - Um teste automatizado falhando.
 
-1. **Especificação (`specs/NNN-<feature-slug>/spec.md`):**
+1. **Especificação (`specs/<feature-slug>/spec.md`):**
    - Verifique `specs/` antes de começar. Se não houver spec, redija `spec.md` e **aguarde aprovação do usuário**.
    - Inclua:
      - **Objetivo & Escopo:** com limites explícitos de **Fora de Escopo**.
@@ -30,7 +30,7 @@ Instruções para agentes de código no **traceflow**. Mantenha este arquivo con
      - **Critérios de Aceitação (EARS):**
        - `REQ-1: QUANDO <gatilho/condição>, O SISTEMA DEVE <comportamento esperado>.`
 
-2. **Tarefas (`specs/NNN-<feature-slug>/tasks.md`):**
+2. **Tarefas (`specs/<feature-slug>/tasks.md`):**
    - Quebre a spec aprovada em tarefas sequenciais, orientadas a testes, mapeadas aos IDs `REQ-*`.
    - Execute uma por vez e atualize o checklist.
 
@@ -47,7 +47,7 @@ Instruções para agentes de código no **traceflow**. Mantenha este arquivo con
      - Elimine duplicações e melhore nomes.
      - Valide toda a suíte com `./mvnw test`.
 
-4. **Correções (`specs/NNN-<feature-slug>/corrections.md`):**
+4. **Correções (`specs/<feature-slug>/corrections.md`):**
    - Toda correção, ajuste ou retrabalho identificado após a implementação de uma spec deve ser registrado em `corrections.md` dentro da pasta da spec correspondente (com data, motivo, requisito afetado e validação).
    - Se a correção alterar APIs públicas, contratos de domínio ou requisitos, atualize o `spec.md` correspondente antes e siga o ciclo TDD.
 

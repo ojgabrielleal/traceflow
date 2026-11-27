@@ -1,6 +1,6 @@
 # Spec: Configuração Completa do Ambiente Docker
 
-- **Slug:** `001-docker-environment`
+- **Slug:** `docker-environment`
 - **Data:** `2026-11-26`
 - **Status:** `Concluída`
 

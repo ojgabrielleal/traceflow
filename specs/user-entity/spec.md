@@ -1,6 +1,6 @@
 # Spec: Entidade JPA `User` com Geração Automática de `UUID`
 
-- **Slug:** `004-user-entity`
+- **Slug:** `user-entity`
 - **Data:** `2026-11-27`
 - **Status:** `Concluída`
 
