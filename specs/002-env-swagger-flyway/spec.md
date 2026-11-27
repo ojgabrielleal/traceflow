@@ -1,6 +1,7 @@
 # Spec: Configuração de .env, Swagger (OpenAPI 3) e Flyway
 
-- **Slug:** `2026-11-26-env-swagger-flyway`
+- **Slug:** `002-env-swagger-flyway`
+- **Data:** `2026-11-26`
 - **Status:** `Concluída`
 
 ## 1. Objetivo & Escopo

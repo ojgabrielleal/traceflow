@@ -1,6 +1,7 @@
 # Spec: Migração Inicial da Tabela `users`
 
-- **Slug:** `2026-11-27-users-table-migration`
+- **Slug:** `003-users-table-migration`
+- **Data:** `2026-11-27`
 - **Status:** `Concluída`
 
 ## 1. Objetivo & Escopo
