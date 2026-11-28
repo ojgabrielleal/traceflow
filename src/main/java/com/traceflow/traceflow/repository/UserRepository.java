@@ -1,0 +1,15 @@
+package com.traceflow.traceflow.repository;
+
+import java.util.Optional;
+import java.util.UUID;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.traceflow.traceflow.entity.User;
+
+/**
+ * Repositório Spring Data JPA para a entidade {@link User}.
+ */
+public interface UserRepository extends JpaRepository<User, Long> {
+	Optional<User> findByUuid(UUID uuid);
+}
