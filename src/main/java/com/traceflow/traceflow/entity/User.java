@@ -67,13 +67,17 @@ public class User {
 		if (this.uuid == null) {
 			this.uuid = UUID.randomUUID();
 		}
+
 		if (this.status == null) {
 			this.status = UserStatus.ACTIVE;
 		}
+
 		Instant now = Instant.now();
+
 		if (this.createdAt == null) {
 			this.createdAt = now;
 		}
+
 		if (this.updatedAt == null) {
 			this.updatedAt = now;
 		}

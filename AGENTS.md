@@ -58,6 +58,7 @@ Instruções para agentes de código no **traceflow**. Mantenha este arquivo con
 - **Contratos de API:** use DTOs/records explícitos nas respostas em vez de entidades JPA.
 - **Validação final:** rode `./mvnw test` após a última edição, confirme `tasks.md` concluído e peça ao usuário para validar as mudanças.
 - **Fontes da verdade:** consulte `docs/` para arquitetura e `pom.xml` / `application.properties` para configurações (evite duplicar detalhes aqui).
+- **Padrões de código:** siga obrigatoriamente as regras definidas em `docs/code-standarts.md`.
 
 ### Pergunte antes
 - Adicionar novas dependências no `pom.xml`, alterar `compose.yaml` ou criar/alterar migrações de banco.
