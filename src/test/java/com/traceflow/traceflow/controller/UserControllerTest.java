@@ -24,9 +24,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import com.traceflow.traceflow.dto.CreateUserRequest;
-import com.traceflow.traceflow.dto.UpdateUserRequest;
-import com.traceflow.traceflow.dto.UserResponse;
+import com.traceflow.traceflow.dto.user.UserRequest;
+import com.traceflow.traceflow.dto.user.UserResponse;
 import com.traceflow.traceflow.entity.UserStatus;
 import com.traceflow.traceflow.exception.DuplicateEmailException;
 import com.traceflow.traceflow.exception.InvalidUserDataException;
@@ -89,7 +88,7 @@ class UserControllerTest {
 			now
 		);
 
-		when(userService.store(any(CreateUserRequest.class)))
+		when(userService.store(any(UserRequest.class)))
 			.thenReturn(response);
 
 		String body = """
@@ -114,17 +113,18 @@ class UserControllerTest {
 			.andExpect(jsonPath("$.password").doesNotExist())
 			.andExpect(jsonPath("$.id").doesNotExist());
 
-		verify(userService).store(new CreateUserRequest(
+		verify(userService).store(new UserRequest(
 			"carla@traceflow.com",
 			"strong-password",
 			"Carla",
-			"Mendes"
+			"Mendes",
+			null
 		));
 	}
 
 	@Test
 	void storeShouldReturnConflictWhenEmailAlreadyExists() throws Exception {
-		when(userService.store(any(CreateUserRequest.class)))
+		when(userService.store(any(UserRequest.class)))
 			.thenThrow(new DuplicateEmailException("dup@traceflow.com"));
 
 		String body = """
@@ -146,7 +146,7 @@ class UserControllerTest {
 
 	@Test
 	void storeShouldReturnBadRequestWhenPayloadIsInvalid() throws Exception {
-		when(userService.store(any(CreateUserRequest.class)))
+		when(userService.store(any(UserRequest.class)))
 			.thenThrow(new InvalidUserDataException("Campo 'email' é obrigatório"));
 
 		String body = """
@@ -193,7 +193,7 @@ class UserControllerTest {
 			updatedAt
 		);
 
-		when(userService.update(eq(uuid), any(UpdateUserRequest.class)))
+		when(userService.update(eq(uuid), any(UserRequest.class)))
 			.thenReturn(response);
 
 		String body = """
@@ -216,8 +216,9 @@ class UserControllerTest {
 			.andExpect(jsonPath("$.password").doesNotExist())
 			.andExpect(jsonPath("$.id").doesNotExist());
 
-		verify(userService).update(uuid, new UpdateUserRequest(
+		verify(userService).update(uuid, new UserRequest(
 			"updated@traceflow.com",
+			null,
 			"Updated",
 			"User",
 			UserStatus.INACTIVE
@@ -228,7 +229,7 @@ class UserControllerTest {
 	void updateShouldReturnNotFoundWhenUserDoesNotExist() throws Exception {
 		UUID missingUuid = UUID.randomUUID();
 
-		when(userService.update(eq(missingUuid), any(UpdateUserRequest.class)))
+		when(userService.update(eq(missingUuid), any(UserRequest.class)))
 			.thenThrow(new UserNotFoundException(missingUuid));
 
 		String body = """
@@ -252,7 +253,7 @@ class UserControllerTest {
 	void updateShouldReturnConflictWhenEmailBelongsToAnotherUser() throws Exception {
 		UUID uuid = UUID.randomUUID();
 
-		when(userService.update(eq(uuid), any(UpdateUserRequest.class)))
+		when(userService.update(eq(uuid), any(UserRequest.class)))
 			.thenThrow(new DuplicateEmailException("taken@traceflow.com"));
 
 		String body = """
@@ -276,7 +277,7 @@ class UserControllerTest {
 	void updateShouldReturnBadRequestWhenPayloadOrUuidIsInvalid() throws Exception {
 		UUID uuid = UUID.randomUUID();
 
-		when(userService.update(eq(uuid), any(UpdateUserRequest.class)))
+		when(userService.update(eq(uuid), any(UserRequest.class)))
 			.thenThrow(new InvalidUserDataException("Campo 'email' possui formato inválido"));
 
 		String body = """

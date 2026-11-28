@@ -19,9 +19,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.traceflow.traceflow.dto.CreateUserRequest;
-import com.traceflow.traceflow.dto.UpdateUserRequest;
-import com.traceflow.traceflow.dto.UserResponse;
+import com.traceflow.traceflow.dto.user.UserRequest;
+import com.traceflow.traceflow.dto.user.UserResponse;
 import com.traceflow.traceflow.entity.User;
 import com.traceflow.traceflow.entity.UserStatus;
 import com.traceflow.traceflow.exception.DuplicateEmailException;
@@ -68,7 +67,8 @@ class UserServiceTest {
 			.updatedAt(now)
 			.build();
 
-		when(userRepository.findAll()).thenReturn(List.of(first, second));
+		when(userRepository.findAll())
+			.thenReturn(List.of(first, second));
 
 		List<UserResponse> result = userService.index();
 
@@ -89,24 +89,28 @@ class UserServiceTest {
 
 	@Test
 	void storeShouldPersistUserWithDefaultActiveStatusAndReturnResponse() {
-		CreateUserRequest request = new CreateUserRequest(
+		UserRequest request = new UserRequest(
 			"carla@traceflow.com",
 			"strong-pass",
 			"Carla",
-			"Mendes"
+			"Mendes",
+			UserStatus.INACTIVE
 		);
 		UUID generatedUuid = UUID.randomUUID();
 		Instant now = Instant.now();
 
-		when(userRepository.existsByEmail("carla@traceflow.com")).thenReturn(false);
-		when(userRepository.save(any(User.class))).thenAnswer(invocation -> {
-			User user = invocation.getArgument(0);
-			user.setId(10L);
-			user.setUuid(generatedUuid);
-			user.setCreatedAt(now);
-			user.setUpdatedAt(now);
-			return user;
-		});
+		when(userRepository.existsByEmail("carla@traceflow.com"))
+			.thenReturn(false);
+
+		when(userRepository.save(any(User.class)))
+			.thenAnswer(invocation -> {
+				User user = invocation.getArgument(0);
+				user.setId(10L);
+				user.setUuid(generatedUuid);
+				user.setCreatedAt(now);
+				user.setUpdatedAt(now);
+				return user;
+			});
 
 		UserResponse response = userService.store(request);
 
@@ -131,13 +135,16 @@ class UserServiceTest {
 
 	@Test
 	void storeShouldThrowDuplicateEmailExceptionWhenEmailAlreadyExists() {
-		CreateUserRequest request = new CreateUserRequest(
+		UserRequest request = new UserRequest(
 			"dup@traceflow.com",
 			"strong-pass",
 			"Diego",
-			"Lima"
+			"Lima",
+			null
 		);
-		when(userRepository.existsByEmail("dup@traceflow.com")).thenReturn(true);
+
+		when(userRepository.existsByEmail("dup@traceflow.com"))
+			.thenReturn(true);
 
 		assertThatThrownBy(() -> userService.store(request))
 			.isInstanceOf(DuplicateEmailException.class);
@@ -150,34 +157,34 @@ class UserServiceTest {
 		assertThatThrownBy(() -> userService.store(null))
 			.isInstanceOf(InvalidUserDataException.class);
 
-		assertThatThrownBy(() -> userService.store(new CreateUserRequest("", "pass", "Ana", "Paula")))
+		assertThatThrownBy(() -> userService.store(new UserRequest("", "pass", "Ana", "Paula", null)))
 			.isInstanceOf(InvalidUserDataException.class);
 
-		assertThatThrownBy(() -> userService.store(new CreateUserRequest("invalid-email", "pass", "Ana", "Paula")))
+		assertThatThrownBy(() -> userService.store(new UserRequest("invalid-email", "pass", "Ana", "Paula", null)))
 			.isInstanceOf(InvalidUserDataException.class);
 
-		assertThatThrownBy(() -> userService.store(new CreateUserRequest("ana@traceflow.com", " ", "Ana", "Paula")))
+		assertThatThrownBy(() -> userService.store(new UserRequest("ana@traceflow.com", " ", "Ana", "Paula", null)))
 			.isInstanceOf(InvalidUserDataException.class);
 
-		assertThatThrownBy(() -> userService.store(new CreateUserRequest("ana@traceflow.com", "pass", null, "Paula")))
+		assertThatThrownBy(() -> userService.store(new UserRequest("ana@traceflow.com", "pass", null, "Paula", null)))
 			.isInstanceOf(InvalidUserDataException.class);
 
-		assertThatThrownBy(() -> userService.store(new CreateUserRequest("ana@traceflow.com", "pass", "Ana", "")))
+		assertThatThrownBy(() -> userService.store(new UserRequest("ana@traceflow.com", "pass", "Ana", "", null)))
 			.isInstanceOf(InvalidUserDataException.class);
 
 		String tooLongEmail = "a".repeat(246) + "@trace.com";
-		assertThatThrownBy(() -> userService.store(new CreateUserRequest(tooLongEmail, "pass", "Ana", "Paula")))
+		assertThatThrownBy(() -> userService.store(new UserRequest(tooLongEmail, "pass", "Ana", "Paula", null)))
 			.isInstanceOf(InvalidUserDataException.class);
 
 		String tooLongPassword = "p".repeat(256);
-		assertThatThrownBy(() -> userService.store(new CreateUserRequest("ana@traceflow.com", tooLongPassword, "Ana", "Paula")))
+		assertThatThrownBy(() -> userService.store(new UserRequest("ana@traceflow.com", tooLongPassword, "Ana", "Paula", null)))
 			.isInstanceOf(InvalidUserDataException.class);
 
 		String tooLongName = "n".repeat(101);
-		assertThatThrownBy(() -> userService.store(new CreateUserRequest("ana@traceflow.com", "pass", tooLongName, "Paula")))
+		assertThatThrownBy(() -> userService.store(new UserRequest("ana@traceflow.com", "pass", tooLongName, "Paula", null)))
 			.isInstanceOf(InvalidUserDataException.class);
 
-		assertThatThrownBy(() -> userService.store(new CreateUserRequest("ana@traceflow.com", "pass", "Ana", tooLongName)))
+		assertThatThrownBy(() -> userService.store(new UserRequest("ana@traceflow.com", "pass", "Ana", tooLongName, null)))
 			.isInstanceOf(InvalidUserDataException.class);
 
 		verify(userRepository, never()).save(any(User.class));
@@ -199,16 +206,22 @@ class UserServiceTest {
 			.updatedAt(createdAt)
 			.build();
 
-		UpdateUserRequest request = new UpdateUserRequest(
+		UserRequest request = new UserRequest(
 			"new@traceflow.com",
+			null,
 			"New",
 			"Surname",
 			UserStatus.INACTIVE
 		);
 
-		when(userRepository.findByUuid(userUuid)).thenReturn(Optional.of(existing));
-		when(userRepository.findByEmail("new@traceflow.com")).thenReturn(Optional.empty());
-		when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+		when(userRepository.findByUuid(userUuid))
+			.thenReturn(Optional.of(existing));
+
+		when(userRepository.findByEmail("new@traceflow.com"))
+			.thenReturn(Optional.empty());
+
+		when(userRepository.save(any(User.class)))
+			.thenAnswer(invocation -> invocation.getArgument(0));
 
 		UserResponse response = userService.update(userUuid, request);
 
@@ -218,6 +231,7 @@ class UserServiceTest {
 		assertThat(response.lastName()).isEqualTo("Surname");
 		assertThat(response.status()).isEqualTo(UserStatus.INACTIVE);
 		assertThat(response.createdAt()).isEqualTo(createdAt);
+		assertThat(existing.getPassword()).isEqualTo("secret");
 		verify(userRepository).save(existing);
 	}
 
@@ -234,16 +248,22 @@ class UserServiceTest {
 			.status(UserStatus.ACTIVE)
 			.build();
 
-		UpdateUserRequest request = new UpdateUserRequest(
+		UserRequest request = new UserRequest(
 			"same@traceflow.com",
+			null,
 			"Updated",
 			"User",
 			UserStatus.ACTIVE
 		);
 
-		when(userRepository.findByUuid(userUuid)).thenReturn(Optional.of(existing));
-		when(userRepository.findByEmail("same@traceflow.com")).thenReturn(Optional.of(existing));
-		when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+		when(userRepository.findByUuid(userUuid))
+			.thenReturn(Optional.of(existing));
+
+		when(userRepository.findByEmail("same@traceflow.com"))
+			.thenReturn(Optional.of(existing));
+
+		when(userRepository.save(any(User.class)))
+			.thenAnswer(invocation -> invocation.getArgument(0));
 
 		UserResponse response = userService.update(userUuid, request);
 
@@ -255,14 +275,16 @@ class UserServiceTest {
 	@Test
 	void updateShouldThrowUserNotFoundExceptionWhenUuidDoesNotExist() {
 		UUID missingUuid = UUID.randomUUID();
-		UpdateUserRequest request = new UpdateUserRequest(
+		UserRequest request = new UserRequest(
 			"user@traceflow.com",
+			null,
 			"User",
 			"Test",
 			UserStatus.ACTIVE
 		);
 
-		when(userRepository.findByUuid(missingUuid)).thenReturn(Optional.empty());
+		when(userRepository.findByUuid(missingUuid))
+			.thenReturn(Optional.empty());
 
 		assertThatThrownBy(() -> userService.update(missingUuid, request))
 			.isInstanceOf(UserNotFoundException.class);
@@ -295,15 +317,19 @@ class UserServiceTest {
 			.status(UserStatus.ACTIVE)
 			.build();
 
-		UpdateUserRequest request = new UpdateUserRequest(
+		UserRequest request = new UserRequest(
 			"taken@traceflow.com",
+			null,
 			"Target",
 			"Updated",
 			UserStatus.ACTIVE
 		);
 
-		when(userRepository.findByUuid(targetUuid)).thenReturn(Optional.of(targetUser));
-		when(userRepository.findByEmail("taken@traceflow.com")).thenReturn(Optional.of(anotherUser));
+		when(userRepository.findByUuid(targetUuid))
+			.thenReturn(Optional.of(targetUser));
+
+		when(userRepository.findByEmail("taken@traceflow.com"))
+			.thenReturn(Optional.of(anotherUser));
 
 		assertThatThrownBy(() -> userService.update(targetUuid, request))
 			.isInstanceOf(DuplicateEmailException.class);
@@ -318,16 +344,16 @@ class UserServiceTest {
 		assertThatThrownBy(() -> userService.update(userUuid, null))
 			.isInstanceOf(InvalidUserDataException.class);
 
-		assertThatThrownBy(() -> userService.update(userUuid, new UpdateUserRequest("bad-email", "Ana", "Paula", UserStatus.ACTIVE)))
+		assertThatThrownBy(() -> userService.update(userUuid, new UserRequest("bad-email", null, "Ana", "Paula", UserStatus.ACTIVE)))
 			.isInstanceOf(InvalidUserDataException.class);
 
-		assertThatThrownBy(() -> userService.update(userUuid, new UpdateUserRequest("ana@traceflow.com", "", "Paula", UserStatus.ACTIVE)))
+		assertThatThrownBy(() -> userService.update(userUuid, new UserRequest("ana@traceflow.com", null, "", "Paula", UserStatus.ACTIVE)))
 			.isInstanceOf(InvalidUserDataException.class);
 
-		assertThatThrownBy(() -> userService.update(userUuid, new UpdateUserRequest("ana@traceflow.com", "Ana", " ", UserStatus.ACTIVE)))
+		assertThatThrownBy(() -> userService.update(userUuid, new UserRequest("ana@traceflow.com", null, "Ana", " ", UserStatus.ACTIVE)))
 			.isInstanceOf(InvalidUserDataException.class);
 
-		assertThatThrownBy(() -> userService.update(userUuid, new UpdateUserRequest("ana@traceflow.com", "Ana", "Paula", null)))
+		assertThatThrownBy(() -> userService.update(userUuid, new UserRequest("ana@traceflow.com", null, "Ana", "Paula", null)))
 			.isInstanceOf(InvalidUserDataException.class);
 
 		verify(userRepository, never()).save(any(User.class));
@@ -346,8 +372,11 @@ class UserServiceTest {
 			.status(UserStatus.ACTIVE)
 			.build();
 
-		when(userRepository.findByUuid(userUuid)).thenReturn(Optional.of(existing));
-		when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+		when(userRepository.findByUuid(userUuid))
+			.thenReturn(Optional.of(existing));
+
+		when(userRepository.save(any(User.class)))
+			.thenAnswer(invocation -> invocation.getArgument(0));
 
 		userService.delete(userUuid);
 
@@ -358,7 +387,9 @@ class UserServiceTest {
 	@Test
 	void deleteShouldThrowUserNotFoundExceptionWhenUuidDoesNotExist() {
 		UUID missingUuid = UUID.randomUUID();
-		when(userRepository.findByUuid(missingUuid)).thenReturn(Optional.empty());
+
+		when(userRepository.findByUuid(missingUuid))
+			.thenReturn(Optional.empty());
 
 		assertThatThrownBy(() -> userService.delete(missingUuid))
 			.isInstanceOf(UserNotFoundException.class);

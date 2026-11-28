@@ -6,9 +6,8 @@ import java.util.regex.Pattern;
 
 import org.springframework.stereotype.Service;
 
-import com.traceflow.traceflow.dto.CreateUserRequest;
-import com.traceflow.traceflow.dto.UpdateUserRequest;
-import com.traceflow.traceflow.dto.UserResponse;
+import com.traceflow.traceflow.dto.user.UserRequest;
+import com.traceflow.traceflow.dto.user.UserResponse;
 import com.traceflow.traceflow.entity.User;
 import com.traceflow.traceflow.entity.UserStatus;
 import com.traceflow.traceflow.exception.DuplicateEmailException;
@@ -44,8 +43,9 @@ public class UserService {
 	/**
 	 * Cria um novo usuário com status inicial {@link UserStatus#ACTIVE}.
 	 */
-	public UserResponse store(CreateUserRequest request) {
+	public UserResponse store(UserRequest request) {
 		validateCreateRequest(request);
+
 		if (userRepository.existsByEmail(request.email())) {
 			throw new DuplicateEmailException(request.email());
 		}
@@ -64,7 +64,7 @@ public class UserService {
 	/**
 	 * Atualiza os dados permitidos de um usuário identificado por {@code uuid}.
 	 */
-	public UserResponse update(UUID uuid, UpdateUserRequest request) {
+	public UserResponse update(UUID uuid, UserRequest request) {
 		validateUpdateRequest(uuid, request);
 
 		User existing = findUserOrThrow(uuid);
@@ -99,22 +99,26 @@ public class UserService {
 			.orElseThrow(() -> new UserNotFoundException(uuid));
 	}
 
-	private void validateCreateRequest(CreateUserRequest request) {
+	private void validateCreateRequest(UserRequest request) {
 		if (request == null) {
 			throw new InvalidUserDataException("Payload de criação é obrigatório");
 		}
+
 		validateCommonProfileFields(request.email(), request.firstName(), request.lastName());
 		validateRequiredText(request.password(), "password", MAX_PASSWORD_LENGTH);
 	}
 
-	private void validateUpdateRequest(UUID uuid, UpdateUserRequest request) {
+	private void validateUpdateRequest(UUID uuid, UserRequest request) {
 		if (uuid == null) {
 			throw new InvalidUserDataException("UUID do usuário é obrigatório");
 		}
+
 		if (request == null) {
 			throw new InvalidUserDataException("Payload de atualização é obrigatório");
 		}
+
 		validateCommonProfileFields(request.email(), request.firstName(), request.lastName());
+
 		if (request.status() == null) {
 			throw new InvalidUserDataException("Campo 'status' é obrigatório");
 		}

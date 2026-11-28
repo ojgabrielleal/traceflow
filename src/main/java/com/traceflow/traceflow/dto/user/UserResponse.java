@@ -1,4 +1,4 @@
-package com.traceflow.traceflow.dto;
+package com.traceflow.traceflow.dto.user;
 
 import java.time.Instant;
 import java.util.UUID;

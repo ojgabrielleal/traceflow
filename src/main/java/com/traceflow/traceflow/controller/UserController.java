@@ -14,9 +14,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.traceflow.traceflow.dto.CreateUserRequest;
-import com.traceflow.traceflow.dto.UpdateUserRequest;
-import com.traceflow.traceflow.dto.UserResponse;
+import com.traceflow.traceflow.dto.user.UserRequest;
+import com.traceflow.traceflow.dto.user.UserResponse;
 import com.traceflow.traceflow.service.UserService;
 
 import lombok.RequiredArgsConstructor;
@@ -43,7 +42,7 @@ public class UserController {
 	 * Cadastra um novo usuário no TraceFlow.
 	 */
 	@PostMapping
-	public ResponseEntity<UserResponse> store(@RequestBody CreateUserRequest payload) {
+	public ResponseEntity<UserResponse> store(@RequestBody UserRequest payload) {
 		return ResponseEntity.status(HttpStatus.CREATED).body(users.store(payload));
 	}
 
@@ -53,7 +52,7 @@ public class UserController {
 	@PutMapping("/{uuid}")
 	public ResponseEntity<UserResponse> update(
 		@PathVariable UUID uuid,
-		@RequestBody UpdateUserRequest payload
+		@RequestBody UserRequest payload
 	) {
 		return ResponseEntity.ok(users.update(uuid, payload));
 	}
