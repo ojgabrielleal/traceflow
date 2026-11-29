@@ -88,6 +88,7 @@ public class UserService {
 		if (uuid == null) {
 			throw new InvalidUserDataException("UUID do usuário é obrigatório");
 		}
+
 		return userRepository.findByUuid(uuid)
 			.orElseThrow(() -> new UserNotFoundException(uuid));
 	}
@@ -119,9 +120,11 @@ public class UserService {
 
 	private void validateCommonProfileFields(String email, String firstName, String lastName) {
 		validateRequiredText(email, "email", MAX_EMAIL_LENGTH);
+
 		if (!EMAIL_PATTERN.matcher(email).matches()) {
 			throw new InvalidUserDataException("Campo 'email' possui formato inválido");
 		}
+
 		validateRequiredText(firstName, "firstName", MAX_NAME_LENGTH);
 		validateRequiredText(lastName, "lastName", MAX_NAME_LENGTH);
 	}
@@ -130,6 +133,7 @@ public class UserService {
 		if (value == null || value.isBlank()) {
 			throw new InvalidUserDataException("Campo '" + fieldName + "' é obrigatório");
 		}
+
 		if (value.length() > maxLength) {
 			throw new InvalidUserDataException(
 				"Campo '" + fieldName + "' excede o limite de " + maxLength + " caracteres"

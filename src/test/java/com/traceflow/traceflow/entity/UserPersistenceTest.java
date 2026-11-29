@@ -265,12 +265,15 @@ class UserPersistenceTest {
 
 	private String extractSqlState(Throwable throwable) {
 		Throwable current = throwable;
+
 		while (current != null) {
 			if (current instanceof SQLException sqlException && sqlException.getSQLState() != null) {
 				return sqlException.getSQLState();
 			}
+
 			current = current.getCause();
 		}
+
 		return null;
 	}
 }
