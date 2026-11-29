@@ -11,5 +11,4 @@ public record UserRequest(
 	String firstName,
 	String lastName,
 	UserStatus status
-) {
-}
+) {}

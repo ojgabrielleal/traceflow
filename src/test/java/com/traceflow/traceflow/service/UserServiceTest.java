@@ -17,6 +17,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.traceflow.traceflow.dto.user.UserRequest;
@@ -26,6 +27,7 @@ import com.traceflow.traceflow.entity.UserStatus;
 import com.traceflow.traceflow.exception.DuplicateEmailException;
 import com.traceflow.traceflow.exception.InvalidUserDataException;
 import com.traceflow.traceflow.exception.UserNotFoundException;
+import com.traceflow.traceflow.mapper.UserMapper;
 import com.traceflow.traceflow.repository.UserRepository;
 
 @ExtendWith(MockitoExtension.class)
@@ -33,6 +35,9 @@ class UserServiceTest {
 
 	@Mock
 	private UserRepository userRepository;
+
+	@Spy
+	private UserMapper userMapper = new UserMapper();
 
 	@InjectMocks
 	private UserService userService;
@@ -85,6 +90,8 @@ class UserServiceTest {
 		assertThat(result.get(1).uuid()).isEqualTo(uuid2);
 		assertThat(result.get(1).status()).isEqualTo(UserStatus.INACTIVE);
 		verify(userRepository).findAll();
+		verify(userMapper).toResponse(first);
+		verify(userMapper).toResponse(second);
 	}
 
 	@Test
@@ -131,6 +138,8 @@ class UserServiceTest {
 		assertThat(response.status()).isEqualTo(UserStatus.ACTIVE);
 		assertThat(response.createdAt()).isEqualTo(now);
 		assertThat(response.updatedAt()).isEqualTo(now);
+		verify(userMapper).toEntity(request);
+		verify(userMapper).toResponse(savedEntity);
 	}
 
 	@Test
@@ -232,6 +241,8 @@ class UserServiceTest {
 		assertThat(response.status()).isEqualTo(UserStatus.INACTIVE);
 		assertThat(response.createdAt()).isEqualTo(createdAt);
 		assertThat(existing.getPassword()).isEqualTo("secret");
+		verify(userMapper).toEntity(request, existing);
+		verify(userMapper).toResponse(existing);
 		verify(userRepository).save(existing);
 	}
 

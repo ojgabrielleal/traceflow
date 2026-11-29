@@ -13,6 +13,7 @@ import com.traceflow.traceflow.entity.UserStatus;
 import com.traceflow.traceflow.exception.DuplicateEmailException;
 import com.traceflow.traceflow.exception.InvalidUserDataException;
 import com.traceflow.traceflow.exception.UserNotFoundException;
+import com.traceflow.traceflow.mapper.UserMapper;
 import com.traceflow.traceflow.repository.UserRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -30,13 +31,14 @@ public class UserService {
 	private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
 
 	private final UserRepository userRepository;
+	private final UserMapper userMapper;
 
 	/**
 	 * Lista todos os usuários cadastrados sem expor dados sensíveis.
 	 */
 	public List<UserResponse> index() {
 		return userRepository.findAll().stream()
-			.map(UserResponse::fromEntity)
+			.map(userMapper::toResponse)
 			.toList();
 	}
 
@@ -50,15 +52,9 @@ public class UserService {
 			throw new DuplicateEmailException(request.email());
 		}
 
-		User user = User.builder()
-			.email(request.email())
-			.password(request.password())
-			.firstName(request.firstName())
-			.lastName(request.lastName())
-			.status(UserStatus.ACTIVE)
-			.build();
+		User user = userMapper.toEntity(request);
 
-		return UserResponse.fromEntity(userRepository.save(user));
+		return userMapper.toResponse(userRepository.save(user));
 	}
 
 	/**
@@ -74,12 +70,9 @@ public class UserService {
 				throw new DuplicateEmailException(request.email());
 			});
 
-		existing.setEmail(request.email());
-		existing.setFirstName(request.firstName());
-		existing.setLastName(request.lastName());
-		existing.setStatus(request.status());
+		userMapper.toEntity(request, existing);
 
-		return UserResponse.fromEntity(userRepository.save(existing));
+		return userMapper.toResponse(userRepository.save(existing));
 	}
 
 	/**
