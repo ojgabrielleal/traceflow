@@ -29,6 +29,7 @@ import com.traceflow.traceflow.exception.InvalidUserDataException;
 import com.traceflow.traceflow.exception.UserNotFoundException;
 import com.traceflow.traceflow.mapper.UserMapper;
 import com.traceflow.traceflow.repository.UserRepository;
+import com.traceflow.traceflow.service.validation.UserValidation;
 
 @ExtendWith(MockitoExtension.class)
 class UserServiceTest {
@@ -38,6 +39,9 @@ class UserServiceTest {
 
 	@Spy
 	private UserMapper userMapper = new UserMapper();
+
+	@Spy
+	private UserValidation userValidation = new UserValidation();
 
 	@InjectMocks
 	private UserService userService;
@@ -138,6 +142,7 @@ class UserServiceTest {
 		assertThat(response.status()).isEqualTo(UserStatus.ACTIVE);
 		assertThat(response.createdAt()).isEqualTo(now);
 		assertThat(response.updatedAt()).isEqualTo(now);
+		verify(userValidation).validateCreateRequest(request);
 		verify(userMapper).toEntity(request);
 		verify(userMapper).toResponse(savedEntity);
 	}
@@ -241,6 +246,7 @@ class UserServiceTest {
 		assertThat(response.status()).isEqualTo(UserStatus.INACTIVE);
 		assertThat(response.createdAt()).isEqualTo(createdAt);
 		assertThat(existing.getPassword()).isEqualTo("secret");
+		verify(userValidation).validateUpdateRequest(userUuid, request);
 		verify(userMapper).toEntity(request, existing);
 		verify(userMapper).toResponse(existing);
 		verify(userRepository).save(existing);
@@ -392,6 +398,7 @@ class UserServiceTest {
 		userService.delete(userUuid);
 
 		assertThat(existing.getStatus()).isEqualTo(UserStatus.INACTIVE);
+		verify(userValidation).validateUuid(userUuid);
 		verify(userRepository).save(existing);
 	}
 

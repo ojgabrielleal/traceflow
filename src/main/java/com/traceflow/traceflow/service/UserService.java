@@ -2,7 +2,6 @@ package com.traceflow.traceflow.service;
 
 import java.util.List;
 import java.util.UUID;
-import java.util.regex.Pattern;
 
 import org.springframework.stereotype.Service;
 
@@ -11,10 +10,10 @@ import com.traceflow.traceflow.dto.user.UserResponse;
 import com.traceflow.traceflow.entity.User;
 import com.traceflow.traceflow.entity.UserStatus;
 import com.traceflow.traceflow.exception.DuplicateEmailException;
-import com.traceflow.traceflow.exception.InvalidUserDataException;
 import com.traceflow.traceflow.exception.UserNotFoundException;
 import com.traceflow.traceflow.mapper.UserMapper;
 import com.traceflow.traceflow.repository.UserRepository;
+import com.traceflow.traceflow.service.validation.UserValidation;
 
 import lombok.RequiredArgsConstructor;
 
@@ -25,13 +24,9 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class UserService {
 
-	private static final int MAX_EMAIL_LENGTH = 255;
-	private static final int MAX_PASSWORD_LENGTH = 255;
-	private static final int MAX_NAME_LENGTH = 100;
-	private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
-
 	private final UserRepository userRepository;
 	private final UserMapper userMapper;
+	private final UserValidation userValidation;
 
 	/**
 	 * Lista todos os usuários cadastrados sem expor dados sensíveis.
@@ -46,7 +41,7 @@ public class UserService {
 	 * Cria um novo usuário com status inicial {@link UserStatus#ACTIVE}.
 	 */
 	public UserResponse store(UserRequest request) {
-		validateCreateRequest(request);
+		userValidation.validateCreateRequest(request);
 
 		if (userRepository.existsByEmail(request.email())) {
 			throw new DuplicateEmailException(request.email());
@@ -61,7 +56,7 @@ public class UserService {
 	 * Atualiza os dados permitidos de um usuário identificado por {@code uuid}.
 	 */
 	public UserResponse update(UUID uuid, UserRequest request) {
-		validateUpdateRequest(uuid, request);
+		userValidation.validateUpdateRequest(uuid, request);
 
 		User existing = findUserOrThrow(uuid);
 		userRepository.findByEmail(request.email())
@@ -79,65 +74,15 @@ public class UserService {
 	 * Realiza a exclusão lógica de um usuário alterando seu status para {@link UserStatus#INACTIVE}.
 	 */
 	public void delete(UUID uuid) {
+		userValidation.validateUuid(uuid);
+
 		User existing = findUserOrThrow(uuid);
 		existing.setStatus(UserStatus.INACTIVE);
 		userRepository.save(existing);
 	}
 
 	private User findUserOrThrow(UUID uuid) {
-		if (uuid == null) {
-			throw new InvalidUserDataException("UUID do usuário é obrigatório");
-		}
-
 		return userRepository.findByUuid(uuid)
 			.orElseThrow(() -> new UserNotFoundException(uuid));
-	}
-
-	private void validateCreateRequest(UserRequest request) {
-		if (request == null) {
-			throw new InvalidUserDataException("Payload de criação é obrigatório");
-		}
-
-		validateCommonProfileFields(request.email(), request.firstName(), request.lastName());
-		validateRequiredText(request.password(), "password", MAX_PASSWORD_LENGTH);
-	}
-
-	private void validateUpdateRequest(UUID uuid, UserRequest request) {
-		if (uuid == null) {
-			throw new InvalidUserDataException("UUID do usuário é obrigatório");
-		}
-
-		if (request == null) {
-			throw new InvalidUserDataException("Payload de atualização é obrigatório");
-		}
-
-		validateCommonProfileFields(request.email(), request.firstName(), request.lastName());
-
-		if (request.status() == null) {
-			throw new InvalidUserDataException("Campo 'status' é obrigatório");
-		}
-	}
-
-	private void validateCommonProfileFields(String email, String firstName, String lastName) {
-		validateRequiredText(email, "email", MAX_EMAIL_LENGTH);
-
-		if (!EMAIL_PATTERN.matcher(email).matches()) {
-			throw new InvalidUserDataException("Campo 'email' possui formato inválido");
-		}
-
-		validateRequiredText(firstName, "firstName", MAX_NAME_LENGTH);
-		validateRequiredText(lastName, "lastName", MAX_NAME_LENGTH);
-	}
-
-	private void validateRequiredText(String value, String fieldName, int maxLength) {
-		if (value == null || value.isBlank()) {
-			throw new InvalidUserDataException("Campo '" + fieldName + "' é obrigatório");
-		}
-
-		if (value.length() > maxLength) {
-			throw new InvalidUserDataException(
-				"Campo '" + fieldName + "' excede o limite de " + maxLength + " caracteres"
-			);
-		}
 	}
 }
