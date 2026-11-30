@@ -14,10 +14,19 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.traceflow.traceflow.dto.ErrorResponse;
 import com.traceflow.traceflow.dto.user.UserRequest;
 import com.traceflow.traceflow.dto.user.UserResponse;
 import com.traceflow.traceflow.service.UserService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -26,6 +35,7 @@ import lombok.RequiredArgsConstructor;
 @RestController
 @RequestMapping("/api/users")
 @RequiredArgsConstructor
+@Tag(name = "Usuários", description = "Operações de gerenciamento de usuários do TraceFlow")
 public class UserController {
 
 	private final UserService users;
@@ -34,6 +44,18 @@ public class UserController {
 	 * Lista usuários cadastrados.
 	 */
 	@GetMapping
+	@Operation(
+		summary = "Listar usuários",
+		description = "Retorna a lista de usuários cadastrados no TraceFlow."
+	)
+	@ApiResponse(
+		responseCode = "200",
+		description = "Lista de usuários retornada com sucesso",
+		content = @Content(
+			mediaType = "application/json",
+			array = @ArraySchema(schema = @Schema(implementation = UserResponse.class))
+		)
+	)
 	public ResponseEntity<List<UserResponse>> index() {
 		return ResponseEntity.ok(users.index());
 	}
@@ -42,6 +64,27 @@ public class UserController {
 	 * Cadastra um novo usuário no TraceFlow.
 	 */
 	@PostMapping
+	@Operation(
+		summary = "Cadastrar usuário",
+		description = "Cria um novo usuário no TraceFlow a partir dos dados informados."
+	)
+	@ApiResponses({
+		@ApiResponse(
+			responseCode = "201",
+			description = "Usuário cadastrado com sucesso",
+			content = @Content(mediaType = "application/json", schema = @Schema(implementation = UserResponse.class))
+		),
+		@ApiResponse(
+			responseCode = "400",
+			description = "Dados de entrada inválidos ou payload malformado",
+			content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
+		),
+		@ApiResponse(
+			responseCode = "409",
+			description = "E-mail já cadastrado",
+			content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
+		)
+	})
 	public ResponseEntity<UserResponse> store(@RequestBody UserRequest payload) {
 		return ResponseEntity.status(HttpStatus.CREATED).body(users.store(payload));
 	}
@@ -50,7 +93,34 @@ public class UserController {
 	 * Atualiza os dados cadastrais de um usuário pelo UUID.
 	 */
 	@PutMapping("/{uuid}")
+	@Operation(
+		summary = "Atualizar usuário",
+		description = "Atualiza os dados cadastrais de um usuário existente identificado pelo UUID."
+	)
+	@ApiResponses({
+		@ApiResponse(
+			responseCode = "200",
+			description = "Usuário atualizado com sucesso",
+			content = @Content(mediaType = "application/json", schema = @Schema(implementation = UserResponse.class))
+		),
+		@ApiResponse(
+			responseCode = "400",
+			description = "UUID inválido, dados inválidos ou payload malformado",
+			content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
+		),
+		@ApiResponse(
+			responseCode = "404",
+			description = "Usuário não encontrado",
+			content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
+		),
+		@ApiResponse(
+			responseCode = "409",
+			description = "E-mail já cadastrado para outro usuário",
+			content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
+		)
+	})
 	public ResponseEntity<UserResponse> update(
+		@Parameter(description = "UUID do usuário", example = "550e8400-e29b-41d4-a716-446655440000")
 		@PathVariable UUID uuid,
 		@RequestBody UserRequest payload
 	) {
@@ -61,7 +131,31 @@ public class UserController {
 	 * Desativa logicamente um usuário pelo UUID.
 	 */
 	@DeleteMapping("/{uuid}")
-	public ResponseEntity<Void> delete(@PathVariable UUID uuid) {
+	@Operation(
+		summary = "Desativar usuário",
+		description = "Desativa logicamente um usuário existente identificado pelo UUID."
+	)
+	@ApiResponses({
+		@ApiResponse(
+			responseCode = "204",
+			description = "Usuário desativado com sucesso",
+			content = @Content
+		),
+		@ApiResponse(
+			responseCode = "400",
+			description = "UUID inválido",
+			content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
+		),
+		@ApiResponse(
+			responseCode = "404",
+			description = "Usuário não encontrado",
+			content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
+		)
+	})
+	public ResponseEntity<Void> delete(
+		@Parameter(description = "UUID do usuário", example = "550e8400-e29b-41d4-a716-446655440000")
+		@PathVariable UUID uuid
+	) {
 		users.delete(uuid);
 		return ResponseEntity.noContent().build();
 	}
