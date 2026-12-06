@@ -1,0 +1,18 @@
+// Documentação viva do schema do banco de dados em DBML.
+// Atualize este arquivo sempre que criar uma nova migration em src/main/resources/db/migration/.
+
+Table users {
+  id bigint [pk, increment]
+  uuid uuid [not null, unique, default: `gen_random_uuid()`]
+  email varchar(255) [not null]
+  password varchar(255) [not null]
+  first_name varchar(100) [not null]
+  last_name varchar(100) [not null]
+  status varchar(30) [not null, default: 'ACTIVE', note: "CHECK (status IN ('ACTIVE', 'INACTIVE'))"]
+  created_at timestamptz [not null, default: `NOW()`]
+  updated_at timestamptz [not null, default: `NOW()`]
+
+  indexes {
+    (email) [unique, name: 'uq_users_email_lower', note: 'UNIQUE INDEX on LOWER(email)']
+  }
+}

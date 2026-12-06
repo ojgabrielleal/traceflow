@@ -1,20 +1,11 @@
-# Tasks: <Título da Feature>
+# Tarefas - Spec XXX
 
-- **Spec:** `./spec.md`
-- **Status:** `Pendente` | `Em Andamento` | `Concluída`
+- [ ] Liste tarefas pequenas e verificáveis na ordem de execução.
+- [ ] Implemente ou atualize os testes necessários.
+- [ ] Execute as validações aplicáveis.
+- [ ] Revise os critérios de aceite.
 
-## Checklist (SDD + TDD)
+## Validação
 
-- [ ] **Task 1 — Testes de Contrato / Unidade (RED)**
-  - Requisitos: `REQ-1`, `REQ-2`
-  - Criar testes falhando em `src/test/java/com/traceflow/traceflow/...`
-  - Validar falha esperada com `./mvnw test -Dtest=...`
-
-- [ ] **Task 2 — Implementação Mínima (GREEN)**
-  - Requisitos: `REQ-1`, `REQ-2`
-  - Implementar apenas o necessário em `src/main/java/com/traceflow/traceflow/...`
-  - Confirmar verde com `./mvnw test -Dtest=...`
-
-- [ ] **Task 3 — Refatoração & Validação Final (REFACTOR)**
-  - Eliminar duplicações e revisar nomes/DTOs
-  - Rodar toda a suíte com `./mvnw test` e confirmar 0 falhas
+- Registre os comandos executados e seus resultados.
+- Registre limitações ou falhas preexistentes.
