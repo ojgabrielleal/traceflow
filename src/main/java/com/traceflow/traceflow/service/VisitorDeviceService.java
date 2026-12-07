@@ -3,7 +3,7 @@ package com.traceflow.traceflow.service;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.traceflow.traceflow.dto.VisitorDeviceRegisterRequest;
+import com.traceflow.traceflow.dto.visitordevice.VisitorDeviceRegisterRequest;
 import com.traceflow.traceflow.entity.VisitorDevice;
 import com.traceflow.traceflow.mapper.VisitorDeviceMapper;
 import com.traceflow.traceflow.repository.VisitorDeviceRepository;

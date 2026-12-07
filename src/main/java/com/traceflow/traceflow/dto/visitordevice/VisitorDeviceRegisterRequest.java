@@ -1,4 +1,4 @@
-package com.traceflow.traceflow.dto;
+package com.traceflow.traceflow.dto.visitordevice;
 
 import java.util.Map;
 import java.util.UUID;

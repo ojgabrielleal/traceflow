@@ -20,7 +20,7 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.traceflow.traceflow.dto.VisitorDeviceRegisterRequest;
+import com.traceflow.traceflow.dto.visitordevice.VisitorDeviceRegisterRequest;
 import com.traceflow.traceflow.entity.VisitorDevice;
 import com.traceflow.traceflow.exception.InvalidVisitorDeviceDataException;
 import com.traceflow.traceflow.mapper.VisitorDeviceMapper;

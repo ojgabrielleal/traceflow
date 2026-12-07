@@ -5,8 +5,8 @@ import java.util.Map;
 
 import org.springframework.stereotype.Component;
 
-import com.traceflow.traceflow.dto.VisitorDeviceRegisterRequest;
-import com.traceflow.traceflow.dto.VisitorDeviceResponse;
+import com.traceflow.traceflow.dto.visitordevice.VisitorDeviceRegisterRequest;
+import com.traceflow.traceflow.dto.visitordevice.VisitorDeviceResponse;
 import com.traceflow.traceflow.entity.VisitorDevice;
 import com.traceflow.traceflow.exception.InvalidVisitorDeviceDataException;
 
