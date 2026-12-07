@@ -38,3 +38,24 @@ Table visitor_devices {
     (user_id) [name: 'idx_visitor_devices_user_id']
   }
 }
+
+Table monitoring_events {
+  id bigint [pk, increment]
+  uuid uuid [not null, unique, default: `gen_random_uuid()`]
+  visitor_device_id uuid [not null, ref: > visitor_devices.uuid]
+  session_id varchar(255)
+  event_type varchar(100) [not null]
+  page_url text
+  referrer text
+  ip_address varchar(45)
+  location jsonb
+  request_data jsonb
+  occurred_at timestamptz
+  created_at timestamptz [not null, default: `NOW()`]
+
+  indexes {
+    (visitor_device_id) [name: 'idx_monitoring_events_visitor_device_id']
+    (event_type) [name: 'idx_monitoring_events_event_type']
+    (created_at) [name: 'idx_monitoring_events_created_at']
+  }
+}

@@ -13,6 +13,7 @@ Consulte este documento ao alterar código. Preserve o padrão do arquivo e apli
 - Deixe **sempre uma linha em branco** entre blocos de controle (`if`, `for`, `while`, `switch`, `try/catch`) e entre declarações de variáveis locais e o bloco seguinte.
 - Não empilhe blocos consecutivos sem espaçamento ("tudo junto").
 - Em declarações de `record` (ou blocos sem corpo), mantenha as chaves vazias na mesma linha do fechamento de parênteses (`) {}`), em vez de quebrar `{` e `}` em linhas separadas.
+- Em blocos multilinhas (DTOs `record`, chamadas encadeadas como `Entity.builder()...build()`, instanciações `new ...(...)` e listas de parâmetros), recue os elementos internos com apenas **1 nível de indentação (1 tab)** em relação à linha inicial e coloque o fechamento (`) {}`, `);`, etc.) em uma linha separada alinhada à declaração inicial.
 
 ## Testes (JUnit 5, Mockito & MockMvc)
 

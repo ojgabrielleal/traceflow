@@ -48,15 +48,16 @@ class VisitorDeviceServiceTest {
 		UUID userId = UUID.randomUUID();
 		Map<String, Object> location = Map.of("country", "BR", "city", "Sao Paulo");
 		VisitorDeviceRequest request = new VisitorDeviceRequest(
-				deviceToken,
-				"fp-hash-abc",
-				userId,
-				"Mozilla/5.0",
-				"pt-BR",
-				"America/Sao_Paulo",
-				"1920x1080",
-				"127.0.0.1",
-				location);
+			deviceToken,
+			"fp-hash-abc",
+			userId,
+			"Mozilla/5.0",
+			"pt-BR",
+			"America/Sao_Paulo",
+			"1920x1080",
+			"127.0.0.1",
+			location
+		);
 
 		when(visitorDeviceRepository.findByDeviceToken(deviceToken))
 				.thenReturn(Optional.empty());
@@ -81,24 +82,25 @@ class VisitorDeviceServiceTest {
 		String deviceToken = "dev-token-123";
 		Instant originalFirstSeen = Instant.parse("2026-01-01T10:00:00Z");
 		VisitorDevice existing = VisitorDevice.builder()
-				.id(1L)
-				.uuid(UUID.randomUUID())
-				.deviceToken(deviceToken)
-				.fingerprintHash("old-hash")
-				.lastIp("10.0.0.1")
-				.firstSeenAt(originalFirstSeen)
-				.lastSeenAt(originalFirstSeen)
-				.build();
+			.id(1L)
+			.uuid(UUID.randomUUID())
+			.deviceToken(deviceToken)
+			.fingerprintHash("old-hash")
+			.lastIp("10.0.0.1")
+			.firstSeenAt(originalFirstSeen)
+			.lastSeenAt(originalFirstSeen)
+			.build();
 		VisitorDeviceRequest request = new VisitorDeviceRequest(
-				deviceToken,
-				null,
-				null,
-				"Chrome/130",
-				null,
-				null,
-				null,
-				"192.168.0.10",
-				null);
+			deviceToken,
+			null,
+			null,
+			"Chrome/130",
+			null,
+			null,
+			null,
+			"192.168.0.10",
+			null
+		);
 
 		when(visitorDeviceRepository.findByDeviceToken(deviceToken))
 				.thenReturn(Optional.of(existing));
@@ -117,19 +119,21 @@ class VisitorDeviceServiceTest {
 	@Test
 	void shouldThrowExceptionWhenDeviceTokenIsBlank() {
 		VisitorDeviceRequest request = new VisitorDeviceRequest(
-				"   ",
-				null,
-				null,
-				null,
-				null,
-				null,
-				null,
-				null,
-				null);
+			"   ",
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null,
+			null
+		);
 
 		assertThrows(
-				InvalidVisitorDeviceDataException.class,
-				() -> visitorDeviceService.registerOrUpdate(request));
+			InvalidVisitorDeviceDataException.class,
+			() -> visitorDeviceService.registerOrUpdate(request)
+		);
 
 		verifyNoInteractions(visitorDeviceRepository);
 	}

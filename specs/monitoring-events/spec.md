@@ -54,6 +54,6 @@ Com a identificação do dispositivo centralizada na tabela `visitor_devices` (S
 ## Critérios de aceite
 
 - [ ] Migration `V4__create_monitoring_events_table.sql` criada e aplicada sem erros pelo Flyway.
-- [ ] `docs/database-schema.dbml` atualizado com a tabela `monitoring_events`.
-- [ ] `MonitoringEvent`, `MonitoringEventRepository` e `MonitoringEventService` compilando com `./mvnw clean compile`.
-- [ ] Testes unitários de `MonitoringEventService` passando com `./mvnw test`.
+- [x] `docs/database-schema.dbml` atualizado com a tabela `monitoring_events`.
+- [x] `MonitoringEvent`, `MonitoringEventRepository` e `MonitoringEventService` compilando com `./mvnw clean compile`.
+- [x] Testes unitários de `MonitoringEventService` passando com `./mvnw test`.
