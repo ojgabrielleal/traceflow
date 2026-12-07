@@ -20,7 +20,7 @@ import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.traceflow.traceflow.dto.visitordevice.VisitorDeviceRegisterRequest;
+import com.traceflow.traceflow.dto.visitordevice.VisitorDeviceRequest;
 import com.traceflow.traceflow.entity.VisitorDevice;
 import com.traceflow.traceflow.exception.InvalidVisitorDeviceDataException;
 import com.traceflow.traceflow.mapper.VisitorDeviceMapper;
@@ -47,7 +47,7 @@ class VisitorDeviceServiceTest {
 		String deviceToken = "dev-token-123";
 		UUID userId = UUID.randomUUID();
 		Map<String, Object> location = Map.of("country", "BR", "city", "Sao Paulo");
-		VisitorDeviceRegisterRequest request = new VisitorDeviceRegisterRequest(
+		VisitorDeviceRequest request = new VisitorDeviceRequest(
 				deviceToken,
 				"fp-hash-abc",
 				userId,
@@ -89,7 +89,7 @@ class VisitorDeviceServiceTest {
 				.firstSeenAt(originalFirstSeen)
 				.lastSeenAt(originalFirstSeen)
 				.build();
-		VisitorDeviceRegisterRequest request = new VisitorDeviceRegisterRequest(
+		VisitorDeviceRequest request = new VisitorDeviceRequest(
 				deviceToken,
 				null,
 				null,
@@ -116,7 +116,7 @@ class VisitorDeviceServiceTest {
 
 	@Test
 	void shouldThrowExceptionWhenDeviceTokenIsBlank() {
-		VisitorDeviceRegisterRequest request = new VisitorDeviceRegisterRequest(
+		VisitorDeviceRequest request = new VisitorDeviceRequest(
 				"   ",
 				null,
 				null,

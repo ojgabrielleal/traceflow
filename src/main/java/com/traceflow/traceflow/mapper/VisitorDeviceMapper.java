@@ -5,7 +5,7 @@ import java.util.Map;
 
 import org.springframework.stereotype.Component;
 
-import com.traceflow.traceflow.dto.visitordevice.VisitorDeviceRegisterRequest;
+import com.traceflow.traceflow.dto.visitordevice.VisitorDeviceRequest;
 import com.traceflow.traceflow.dto.visitordevice.VisitorDeviceResponse;
 import com.traceflow.traceflow.entity.VisitorDevice;
 import com.traceflow.traceflow.exception.InvalidVisitorDeviceDataException;
@@ -17,9 +17,9 @@ import com.traceflow.traceflow.exception.InvalidVisitorDeviceDataException;
 public class VisitorDeviceMapper {
 
 	/**
-	 * Constrói uma nova entidade {@link VisitorDevice} a partir de {@link VisitorDeviceRegisterRequest}.
+	 * Constrói uma nova entidade {@link VisitorDevice} a partir de {@link VisitorDeviceRequest}.
 	 */
-	public VisitorDevice toEntity(VisitorDeviceRegisterRequest request) {
+	public VisitorDevice toEntity(VisitorDeviceRequest request) {
 		if (request == null) {
 			throw new InvalidVisitorDeviceDataException(
 				"Payload de dispositivo visitante é obrigatório"
@@ -38,9 +38,9 @@ public class VisitorDeviceMapper {
 	}
 
 	/**
-	 * Atualiza os dados permitidos de uma entidade {@link VisitorDevice} existente a partir de {@link VisitorDeviceRegisterRequest}.
+	 * Atualiza os dados permitidos de uma entidade {@link VisitorDevice} existente a partir de {@link VisitorDeviceRequest}.
 	 */
-	public VisitorDevice toEntity(VisitorDeviceRegisterRequest request, VisitorDevice existing) {
+	public VisitorDevice toEntity(VisitorDeviceRequest request, VisitorDevice existing) {
 		if (request == null) {
 			throw new InvalidVisitorDeviceDataException(
 				"Payload de dispositivo visitante é obrigatório"
@@ -85,7 +85,7 @@ public class VisitorDeviceMapper {
 		);
 	}
 
-	private void updateIdentification(VisitorDevice device, VisitorDeviceRegisterRequest request) {
+	private void updateIdentification(VisitorDevice device, VisitorDeviceRequest request) {
 		if (hasText(request.fingerprintHash())) {
 			device.setFingerprintHash(request.fingerprintHash().trim());
 		}
@@ -95,7 +95,7 @@ public class VisitorDeviceMapper {
 		}
 	}
 
-	private void updateEnvironment(VisitorDevice device, VisitorDeviceRegisterRequest request) {
+	private void updateEnvironment(VisitorDevice device, VisitorDeviceRequest request) {
 		if (hasText(request.userAgent())) {
 			device.setUserAgent(request.userAgent());
 		}

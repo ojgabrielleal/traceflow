@@ -3,7 +3,7 @@ package com.traceflow.traceflow.service;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.traceflow.traceflow.dto.visitordevice.VisitorDeviceRegisterRequest;
+import com.traceflow.traceflow.dto.visitordevice.VisitorDeviceRequest;
 import com.traceflow.traceflow.entity.VisitorDevice;
 import com.traceflow.traceflow.mapper.VisitorDeviceMapper;
 import com.traceflow.traceflow.repository.VisitorDeviceRepository;
@@ -26,7 +26,7 @@ public class VisitorDeviceService {
 	 * Registra um novo dispositivo visitante ou atualiza os metadados caso o {@code deviceToken} já exista.
 	 */
 	@Transactional
-	public VisitorDevice registerOrUpdate(VisitorDeviceRegisterRequest request) {
+	public VisitorDevice registerOrUpdate(VisitorDeviceRequest request) {
 		String normalizedToken = visitorDeviceValidation.validateAndNormalizeToken(request.deviceToken());
 
 		VisitorDevice device = visitorDeviceRepository.findByDeviceToken(normalizedToken)

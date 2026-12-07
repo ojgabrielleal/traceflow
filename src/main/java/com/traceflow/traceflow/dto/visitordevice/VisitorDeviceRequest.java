@@ -6,7 +6,7 @@ import java.util.UUID;
 /**
  * Dados de entrada para registro ou atualização de dispositivo visitante.
  */
-public record VisitorDeviceRegisterRequest(
+public record VisitorDeviceRequest(
 		String deviceToken,
 		String fingerprintHash,
 		UUID userId,
