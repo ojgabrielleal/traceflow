@@ -9,7 +9,9 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
@@ -20,10 +22,14 @@ import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.traceflow.traceflow.dto.monitoringevent.MonitoringEventRequest;
+import com.traceflow.traceflow.dto.monitoringevent.MonitoringEventResponse;
+import com.traceflow.traceflow.dto.visitordevice.VisitorDeviceRequest;
 import com.traceflow.traceflow.entity.MonitoringEvent;
+import com.traceflow.traceflow.entity.VisitorDevice;
 import com.traceflow.traceflow.exception.InvalidMonitoringEventDataException;
 import com.traceflow.traceflow.mapper.MonitoringEventMapper;
 import com.traceflow.traceflow.repository.MonitoringEventRepository;
+import com.traceflow.traceflow.repository.VisitorDeviceRepository;
 import com.traceflow.traceflow.service.validation.MonitoringEventValidation;
 
 @ExtendWith(MockitoExtension.class)
@@ -31,6 +37,12 @@ class MonitoringEventServiceTest {
 
 	@Mock
 	private MonitoringEventRepository monitoringEventRepository;
+
+	@Mock
+	private VisitorDeviceRepository visitorDeviceRepository;
+
+	@Mock
+	private VisitorDeviceService visitorDeviceService;
 
 	@Spy
 	private MonitoringEventValidation monitoringEventValidation = new MonitoringEventValidation();
@@ -42,13 +54,44 @@ class MonitoringEventServiceTest {
 	private MonitoringEventService monitoringEventService;
 
 	@Test
-	void shouldRegisterMonitoringEventWhenRequestIsValid() {
+	void indexShouldReturnAllRegisteredMonitoringEvents() {
+		UUID eventUuid = UUID.randomUUID();
+		UUID visitorDeviceId = UUID.randomUUID();
+		Instant now = Instant.parse("2026-12-07T12:00:00Z");
+		MonitoringEvent event = MonitoringEvent.builder()
+			.uuid(eventUuid)
+			.visitorDeviceId(visitorDeviceId)
+			.sessionId("session-123")
+			.eventType("page_view")
+			.pageUrl("https://traceflow.dev/home")
+			.createdAt(now)
+			.build();
+
+		when(monitoringEventRepository.findAll())
+			.thenReturn(List.of(event));
+
+		List<MonitoringEventResponse> responses = monitoringEventService.index();
+
+		assertEquals(1, responses.size());
+		assertEquals(eventUuid, responses.get(0).uuid());
+		assertEquals(visitorDeviceId, responses.get(0).visitorDeviceId());
+		assertEquals("page_view", responses.get(0).eventType());
+		verify(monitoringEventRepository).findAll();
+	}
+
+	@Test
+	void storeShouldRegisterEventForExistingVisitorDeviceId() {
 		UUID visitorDeviceId = UUID.randomUUID();
 		Instant occurredAt = Instant.parse("2026-12-07T12:00:00Z");
 		Map<String, Object> location = Map.of("country", "BR", "city", "Sao Paulo");
 		Map<String, Object> requestData = Map.of("method", "GET", "path", "/home");
+		VisitorDevice existingDevice = VisitorDevice.builder()
+			.uuid(visitorDeviceId)
+			.deviceToken("device-token-1")
+			.build();
 		MonitoringEventRequest request = new MonitoringEventRequest(
 			visitorDeviceId,
+			null,
 			"session-123",
 			"page_view",
 			"https://traceflow.dev/home",
@@ -59,25 +102,102 @@ class MonitoringEventServiceTest {
 			occurredAt
 		);
 
+		when(visitorDeviceRepository.findByUuid(visitorDeviceId))
+			.thenReturn(Optional.of(existingDevice));
 		when(monitoringEventRepository.save(any(MonitoringEvent.class)))
-				.thenAnswer(invocation -> invocation.getArgument(0));
+			.thenAnswer(invocation -> invocation.getArgument(0));
 
-		MonitoringEvent saved = monitoringEventService.register(request);
+		MonitoringEventResponse saved = monitoringEventService.store(request);
 
-		assertEquals(visitorDeviceId, saved.getVisitorDeviceId());
-		assertEquals("session-123", saved.getSessionId());
-		assertEquals("page_view", saved.getEventType());
-		assertEquals("https://traceflow.dev/home", saved.getPageUrl());
-		assertEquals(location, saved.getLocation());
-		assertEquals(requestData, saved.getRequestData());
-		assertEquals(occurredAt, saved.getOccurredAt());
-		assertNotNull(saved.getCreatedAt());
+		assertEquals(visitorDeviceId, saved.visitorDeviceId());
+		assertEquals("session-123", saved.sessionId());
+		assertEquals("page_view", saved.eventType());
+		assertEquals("https://traceflow.dev/home", saved.pageUrl());
+		assertEquals(location, saved.location());
+		assertEquals(requestData, saved.requestData());
+		assertEquals(occurredAt, saved.occurredAt());
+		assertNotNull(saved.createdAt());
+		verify(visitorDeviceRepository).findByUuid(visitorDeviceId);
+		verifyNoInteractions(visitorDeviceService);
 		verify(monitoringEventRepository).save(any(MonitoringEvent.class));
 	}
 
 	@Test
-	void shouldThrowExceptionWhenVisitorDeviceIdIsNull() {
+	void storeShouldRegisterVisitorDeviceAutomaticallyWhenVisitorDevicePayloadIsProvided() {
+		UUID generatedVisitorUuid = UUID.randomUUID();
+		VisitorDeviceRequest visitorDeviceRequest = new VisitorDeviceRequest(
+			"new-device-token",
+			"fp-hash",
+			null,
+			"Mozilla/5.0",
+			"pt-BR",
+			"America/Sao_Paulo",
+			"1920x1080",
+			"127.0.0.1",
+			Map.of("country", "BR")
+		);
+		VisitorDevice registeredDevice = VisitorDevice.builder()
+			.uuid(generatedVisitorUuid)
+			.deviceToken("new-device-token")
+			.build();
 		MonitoringEventRequest request = new MonitoringEventRequest(
+			null,
+			visitorDeviceRequest,
+			"session-456",
+			"click",
+			"https://traceflow.dev/pricing",
+			null,
+			"127.0.0.1",
+			null,
+			null,
+			Instant.parse("2026-12-07T12:05:00Z")
+		);
+
+		when(visitorDeviceService.registerOrUpdate(visitorDeviceRequest))
+			.thenReturn(registeredDevice);
+		when(monitoringEventRepository.save(any(MonitoringEvent.class)))
+			.thenAnswer(invocation -> invocation.getArgument(0));
+
+		MonitoringEventResponse saved = monitoringEventService.store(request);
+
+		assertEquals(generatedVisitorUuid, saved.visitorDeviceId());
+		assertEquals("click", saved.eventType());
+		verify(visitorDeviceService).registerOrUpdate(visitorDeviceRequest);
+		verifyNoInteractions(visitorDeviceRepository);
+		verify(monitoringEventRepository).save(any(MonitoringEvent.class));
+	}
+
+	@Test
+	void storeShouldThrowExceptionWhenVisitorDeviceIdIsNotFoundAndVisitorDeviceIsNull() {
+		UUID unknownVisitorId = UUID.randomUUID();
+		MonitoringEventRequest request = new MonitoringEventRequest(
+			unknownVisitorId,
+			null,
+			"session-123",
+			"page_view",
+			null,
+			null,
+			null,
+			null,
+			null,
+			null
+		);
+
+		when(visitorDeviceRepository.findByUuid(unknownVisitorId))
+			.thenReturn(Optional.empty());
+
+		assertThrows(
+			InvalidMonitoringEventDataException.class,
+			() -> monitoringEventService.store(request)
+		);
+
+		verifyNoInteractions(monitoringEventRepository);
+	}
+
+	@Test
+	void storeShouldThrowExceptionWhenVisitorDeviceIdAndVisitorDeviceAreBothNull() {
+		MonitoringEventRequest request = new MonitoringEventRequest(
+			null,
 			null,
 			"session-123",
 			"page_view",
@@ -91,16 +211,17 @@ class MonitoringEventServiceTest {
 
 		assertThrows(
 			InvalidMonitoringEventDataException.class,
-			() -> monitoringEventService.register(request)
+			() -> monitoringEventService.store(request)
 		);
 
 		verifyNoInteractions(monitoringEventRepository);
 	}
 
 	@Test
-	void shouldThrowExceptionWhenEventTypeIsBlank() {
+	void storeShouldThrowExceptionWhenEventTypeIsBlank() {
 		MonitoringEventRequest request = new MonitoringEventRequest(
 			UUID.randomUUID(),
+			null,
 			"session-123",
 			"   ",
 			null,
@@ -113,7 +234,7 @@ class MonitoringEventServiceTest {
 
 		assertThrows(
 			InvalidMonitoringEventDataException.class,
-			() -> monitoringEventService.register(request)
+			() -> monitoringEventService.store(request)
 		);
 
 		verifyNoInteractions(monitoringEventRepository);
