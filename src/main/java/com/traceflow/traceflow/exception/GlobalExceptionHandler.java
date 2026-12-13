@@ -30,6 +30,11 @@ public class GlobalExceptionHandler {
 		return errorOf(HttpStatus.BAD_REQUEST, ex.getMessage());
 	}
 
+	@ExceptionHandler({ InvalidMonitoringEventDataException.class, InvalidVisitorDeviceDataException.class })
+	public ResponseEntity<ErrorResponse> onMonitoringValidationFailure(RuntimeException ex) {
+		return errorOf(HttpStatus.BAD_REQUEST, ex.getMessage());
+	}
+
 	@ExceptionHandler(MethodArgumentTypeMismatchException.class)
 	public ResponseEntity<ErrorResponse> onInvalidPathArgument(MethodArgumentTypeMismatchException ex) {
 		return errorOf(HttpStatus.BAD_REQUEST, "Parâmetro '" + ex.getName() + "' possui valor inválido");
