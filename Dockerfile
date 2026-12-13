@@ -1,5 +1,5 @@
-# Stage 1: Build with Maven Wrapper + JDK 21
-FROM eclipse-temurin:21-jdk-alpine AS builder
+# Stage 1: Build with Maven Wrapper + JDK 25
+FROM eclipse-temurin:25-jdk-alpine AS builder
 WORKDIR /workspace
 
 COPY mvnw pom.xml ./
@@ -9,8 +9,8 @@ RUN chmod +x ./mvnw && ./mvnw -B -DskipTests dependency:go-offline
 COPY src src
 RUN ./mvnw -B package -DskipTests
 
-# Stage 2: Lightweight JRE 21 runtime with non-root user
-FROM eclipse-temurin:21-jre-alpine AS runtime
+# Stage 2: Lightweight JRE 25 runtime with non-root user
+FROM eclipse-temurin:25-jre-alpine AS runtime
 RUN addgroup -S traceflow && adduser -S traceflow -G traceflow
 WORKDIR /app
 
