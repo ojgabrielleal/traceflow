@@ -1,6 +1,7 @@
 package com.traceflow.traceflow.mapper;
 
 import java.time.Instant;
+import java.util.UUID;
 
 import org.springframework.stereotype.Component;
 
@@ -16,15 +17,16 @@ import com.traceflow.traceflow.exception.InvalidMonitoringEventDataException;
 public class MonitoringEventMapper {
 
 	/**
-	 * Constrói uma nova entidade {@link MonitoringEvent} a partir de {@link MonitoringEventRequest}.
+	 * Constrói uma nova entidade {@link MonitoringEvent} a partir de {@link MonitoringEventRequest}
+	 * e do {@code visitorDeviceId} resolvido.
 	 */
-	public MonitoringEvent toEntity(MonitoringEventRequest request) {
+	public MonitoringEvent toEntity(MonitoringEventRequest request, UUID visitorDeviceId) {
 		if (request == null) {
 			throw new InvalidMonitoringEventDataException("Payload de evento de monitoramento é obrigatório");
 		}
 
 		return MonitoringEvent.builder()
-			.visitorDeviceId(request.visitorDeviceId())
+			.visitorDeviceId(visitorDeviceId)
 			.sessionId(trimOrNull(request.sessionId()))
 			.eventType(request.eventType().trim())
 			.pageUrl(request.pageUrl())

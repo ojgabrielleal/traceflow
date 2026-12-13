@@ -16,8 +16,8 @@ public class MonitoringEventValidation {
 			throw new InvalidMonitoringEventDataException("Payload de evento de monitoramento é obrigatório");
 		}
 
-		if (request.visitorDeviceId() == null) {
-			throw new InvalidMonitoringEventDataException("visitorDeviceId é obrigatório");
+		if (request.visitorDeviceId() == null && request.visitorDevice() == null) {
+			throw new InvalidMonitoringEventDataException("visitorDeviceId ou visitorDevice é obrigatório");
 		}
 
 		if (request.eventType() == null || request.eventType().isBlank()) {
