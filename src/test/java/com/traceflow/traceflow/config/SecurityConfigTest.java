@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpHeaders;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -15,8 +16,16 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.traceflow.traceflow.service.JwtService;
+
 @WebMvcTest(controllers = SecurityConfigTest.TestEndpointsController.class)
-@Import({ SecurityConfig.class, SecurityConfigTest.TestEndpointsController.class })
+@Import({
+	SecurityConfig.class,
+	JwtAuthenticationFilter.class,
+	JwtService.class,
+	JwtProperties.class,
+	SecurityConfigTest.TestEndpointsController.class
+})
 class SecurityConfigTest {
 
 	@Autowired
@@ -24,6 +33,9 @@ class SecurityConfigTest {
 
 	@Autowired
 	private PasswordEncoder passwordEncoder;
+
+	@Autowired
+	private JwtService jwtService;
 
 	@RestController
 	static class TestEndpointsController {
@@ -75,5 +87,25 @@ class SecurityConfigTest {
 	void shouldAllowAuthenticatedAccessToProtectedEndpoint() throws Exception {
 		mockMvc.perform(get("/api/protected"))
 			.andExpect(status().isOk());
+	}
+
+	@Test
+	void shouldAllowAccessToProtectedEndpointWithValidBearerAccessToken() throws Exception {
+		String accessToken = jwtService.generateAccessToken("user@traceflow.com");
+
+		mockMvc.perform(
+			get("/api/protected")
+				.header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
+		)
+			.andExpect(status().isOk());
+	}
+
+	@Test
+	void shouldDenyAccessToProtectedEndpointWithInvalidBearerToken() throws Exception {
+		mockMvc.perform(
+			get("/api/protected")
+				.header(HttpHeaders.AUTHORIZATION, "Bearer invalid.token.value")
+		)
+			.andExpect(status().isForbidden());
 	}
 }

@@ -145,6 +145,17 @@ class JwtServiceTest {
 			.isInstanceOf(IllegalArgumentException.class);
 	}
 
+	@Test
+	void extractSubjectAndExpiration_shouldReturnExpectedClaims() {
+		String subject = "user@traceflow.com";
+		String accessToken = jwtService.generateAccessToken(subject);
+		String refreshToken = jwtService.generateRefreshToken(subject);
+
+		assertThat(jwtService.extractSubjectFromAccessToken(accessToken)).isEqualTo(subject);
+		assertThat(jwtService.extractSubjectFromRefreshToken(refreshToken)).isEqualTo(subject);
+		assertThat(jwtService.extractExpirationFromRefreshToken(refreshToken)).isNotNull();
+	}
+
 	private JwtProperties createJwtProperties(
 		String accessSecret,
 		long accessExpirationMs,
