@@ -30,9 +30,14 @@ public class GlobalExceptionHandler {
 		return errorOf(HttpStatus.BAD_REQUEST, ex.getMessage());
 	}
 
-	@ExceptionHandler({ InvalidMonitoringEventDataException.class, InvalidVisitorDeviceDataException.class })
+	@ExceptionHandler({ InvalidMonitoringEventDataException.class, InvalidVisitorDeviceDataException.class, InvalidAuthDataException.class })
 	public ResponseEntity<ErrorResponse> onMonitoringValidationFailure(RuntimeException ex) {
 		return errorOf(HttpStatus.BAD_REQUEST, ex.getMessage());
+	}
+
+	@ExceptionHandler(InvalidCredentialsException.class)
+	public ResponseEntity<ErrorResponse> onInvalidCredentials(InvalidCredentialsException ex) {
+		return errorOf(HttpStatus.UNAUTHORIZED, ex.getMessage());
 	}
 
 	@ExceptionHandler(MethodArgumentTypeMismatchException.class)
