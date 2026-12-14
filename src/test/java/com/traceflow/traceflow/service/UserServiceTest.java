@@ -29,7 +29,7 @@ import com.traceflow.traceflow.exception.InvalidUserDataException;
 import com.traceflow.traceflow.exception.UserNotFoundException;
 import com.traceflow.traceflow.mapper.UserMapper;
 import com.traceflow.traceflow.repository.UserRepository;
-import com.traceflow.traceflow.service.validation.UserValidation;
+import com.traceflow.traceflow.service.validations.UserValidation;
 
 @ExtendWith(MockitoExtension.class)
 class UserServiceTest {

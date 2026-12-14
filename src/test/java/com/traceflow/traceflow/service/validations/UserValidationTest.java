@@ -1,4 +1,4 @@
-package com.traceflow.traceflow.service.validation;
+package com.traceflow.traceflow.service.validations;
 
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

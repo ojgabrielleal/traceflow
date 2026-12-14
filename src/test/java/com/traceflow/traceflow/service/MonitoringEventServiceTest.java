@@ -30,7 +30,7 @@ import com.traceflow.traceflow.exception.InvalidMonitoringEventDataException;
 import com.traceflow.traceflow.mapper.MonitoringEventMapper;
 import com.traceflow.traceflow.repository.MonitoringEventRepository;
 import com.traceflow.traceflow.repository.VisitorDeviceRepository;
-import com.traceflow.traceflow.service.validation.MonitoringEventValidation;
+import com.traceflow.traceflow.service.validations.MonitoringEventValidation;
 
 @ExtendWith(MockitoExtension.class)
 class MonitoringEventServiceTest {

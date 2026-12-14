@@ -7,7 +7,7 @@ import com.traceflow.traceflow.dto.visitordevice.VisitorDeviceRequest;
 import com.traceflow.traceflow.entity.VisitorDevice;
 import com.traceflow.traceflow.mapper.VisitorDeviceMapper;
 import com.traceflow.traceflow.repository.VisitorDeviceRepository;
-import com.traceflow.traceflow.service.validation.VisitorDeviceValidation;
+import com.traceflow.traceflow.service.validations.VisitorDeviceValidation;
 
 import lombok.RequiredArgsConstructor;
 

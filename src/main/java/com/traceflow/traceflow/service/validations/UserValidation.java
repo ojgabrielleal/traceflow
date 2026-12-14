@@ -1,4 +1,4 @@
-package com.traceflow.traceflow.service.validation;
+package com.traceflow.traceflow.service.validations;
 
 import java.util.UUID;
 import java.util.regex.Pattern;

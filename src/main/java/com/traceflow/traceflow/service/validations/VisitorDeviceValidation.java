@@ -1,4 +1,4 @@
-package com.traceflow.traceflow.service.validation;
+package com.traceflow.traceflow.service.validations;
 
 import org.springframework.stereotype.Component;
 

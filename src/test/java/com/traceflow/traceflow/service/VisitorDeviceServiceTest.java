@@ -25,7 +25,7 @@ import com.traceflow.traceflow.entity.VisitorDevice;
 import com.traceflow.traceflow.exception.InvalidVisitorDeviceDataException;
 import com.traceflow.traceflow.mapper.VisitorDeviceMapper;
 import com.traceflow.traceflow.repository.VisitorDeviceRepository;
-import com.traceflow.traceflow.service.validation.VisitorDeviceValidation;
+import com.traceflow.traceflow.service.validations.VisitorDeviceValidation;
 
 @ExtendWith(MockitoExtension.class)
 class VisitorDeviceServiceTest {

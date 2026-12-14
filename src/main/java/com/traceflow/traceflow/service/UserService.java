@@ -13,7 +13,7 @@ import com.traceflow.traceflow.exception.DuplicateEmailException;
 import com.traceflow.traceflow.exception.UserNotFoundException;
 import com.traceflow.traceflow.mapper.UserMapper;
 import com.traceflow.traceflow.repository.UserRepository;
-import com.traceflow.traceflow.service.validation.UserValidation;
+import com.traceflow.traceflow.service.validations.UserValidation;
 
 import lombok.RequiredArgsConstructor;
 
