@@ -10,14 +10,14 @@ traceflow/
 └── src/
     ├── main/
     │   ├── java/com/traceflow/traceflow/
-    │   │   ├── config/         # configurações (OpenAPI, etc.)
+    │   │   ├── config/         # configurações (OpenAPI, Security, JWT)
     │   │   ├── controller/     # controllers REST finos
     │   │   ├── dto/            # records/DTOs de entrada, saída e erro
     │   │   ├── entity/         # entidades JPA e enums
     │   │   ├── exception/      # exceções de domínio e GlobalExceptionHandler
     │   │   ├── mapper/         # conversão entre entidades e DTOs
     │   │   ├── repository/     # repositórios Spring Data JPA
-    │   │   └── service/        # regras de negócio e validações (service/validation/)
+    │   │   └── service/        # regras de negócio, interfaces (service/interfaces/), Redis (service/redis/) e validações (service/validations/)
     │   └── resources/
     │       ├── application.properties
     │       └── db/migration/   # migrations Flyway (V{N}__descricao.sql)
@@ -27,7 +27,7 @@ traceflow/
 ## Camadas
 
 - `controller/`: endpoints HTTP, validação de entrada e contratos da API (sem regra de negócio).
-- `service/` e `service/validation/`: regras de negócio e validações de domínio.
+- `service/` e `service/validations/`: regras de negócio e validações de domínio.
 - `repository/` e `entity/`: entidades JPA e persistência.
 - `dto/` e `mapper/`: contratos explícitos de API (nunca expor entidades JPA diretamente).
 - `exception/`: exceções de domínio e tratamento global de erros.
