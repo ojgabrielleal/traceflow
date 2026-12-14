@@ -6,6 +6,7 @@
 traceflow/
 ├── .agents/                    # skills do agente (new-spec, run-spec, new-migration)
 ├── docs/                       # padrões de código, estrutura e schema DBML
+├── sdk/                        # SDK JavaScript de monitoramento e envio de eventos
 ├── specs/                      # template e specs numeradas
 └── src/
     ├── main/
