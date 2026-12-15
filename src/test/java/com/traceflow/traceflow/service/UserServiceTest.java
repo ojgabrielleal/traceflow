@@ -3,6 +3,7 @@ package com.traceflow.traceflow.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -19,6 +20,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.traceflow.traceflow.dto.user.UserRequest;
 import com.traceflow.traceflow.dto.user.UserResponse;
@@ -36,6 +38,9 @@ class UserServiceTest {
 
 	@Mock
 	private UserRepository userRepository;
+
+	@Mock
+	private PasswordEncoder passwordEncoder;
 
 	@Spy
 	private UserMapper userMapper = new UserMapper();
@@ -113,6 +118,9 @@ class UserServiceTest {
 		when(userRepository.existsByEmail("carla@traceflow.com"))
 			.thenReturn(false);
 
+		when(passwordEncoder.encode("strong-pass"))
+			.thenReturn("$2a$10$hashedPassword");
+
 		when(userRepository.save(any(User.class)))
 			.thenAnswer(invocation -> {
 				User user = invocation.getArgument(0);
@@ -130,7 +138,8 @@ class UserServiceTest {
 
 		User savedEntity = userCaptor.getValue();
 		assertThat(savedEntity.getEmail()).isEqualTo("carla@traceflow.com");
-		assertThat(savedEntity.getPassword()).isEqualTo("strong-pass");
+		assertThat(savedEntity.getPassword()).isEqualTo("$2a$10$hashedPassword");
+		assertThat(savedEntity.getPassword()).isNotEqualTo("strong-pass");
 		assertThat(savedEntity.getFirstName()).isEqualTo("Carla");
 		assertThat(savedEntity.getLastName()).isEqualTo("Mendes");
 		assertThat(savedEntity.getStatus()).isEqualTo(UserStatus.ACTIVE);
@@ -143,6 +152,7 @@ class UserServiceTest {
 		assertThat(response.createdAt()).isEqualTo(now);
 		assertThat(response.updatedAt()).isEqualTo(now);
 		verify(userValidation).validateCreateRequest(request);
+		verify(passwordEncoder).encode("strong-pass");
 		verify(userMapper).toEntity(request);
 		verify(userMapper).toResponse(savedEntity);
 	}
@@ -163,6 +173,7 @@ class UserServiceTest {
 		assertThatThrownBy(() -> userService.store(request))
 			.isInstanceOf(DuplicateEmailException.class);
 
+		verify(passwordEncoder, never()).encode(anyString());
 		verify(userRepository, never()).save(any(User.class));
 	}
 
@@ -201,6 +212,7 @@ class UserServiceTest {
 		assertThatThrownBy(() -> userService.store(new UserRequest("ana@traceflow.com", "pass", "Ana", tooLongName, null)))
 			.isInstanceOf(InvalidUserDataException.class);
 
+		verify(passwordEncoder, never()).encode(anyString());
 		verify(userRepository, never()).save(any(User.class));
 	}
 

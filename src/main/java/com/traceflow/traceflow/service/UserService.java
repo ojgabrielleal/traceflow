@@ -3,6 +3,7 @@ package com.traceflow.traceflow.service;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.traceflow.traceflow.dto.user.UserRequest;
@@ -27,6 +28,7 @@ public class UserService {
 	private final UserRepository userRepository;
 	private final UserMapper userMapper;
 	private final UserValidation userValidation;
+	private final PasswordEncoder passwordEncoder;
 
 	/**
 	 * Lista todos os usuários cadastrados sem expor dados sensíveis.
@@ -48,6 +50,7 @@ public class UserService {
 		}
 
 		User user = userMapper.toEntity(request);
+		user.setPassword(passwordEncoder.encode(request.password()));
 
 		return userMapper.toResponse(userRepository.save(user));
 	}
