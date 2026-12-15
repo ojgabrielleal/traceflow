@@ -11,10 +11,12 @@ description: >-
 
 Fluxo para implementação e validação de uma spec que já possui `spec.md` aprovado e `tasks.md` gerado.
 
-## Etapa 1 — Preparação
+## Etapa 1 — Seleção e preparação
 
-1. Leia somente `specs/XXX-nome-da-spec/spec.md` e `specs/XXX-nome-da-spec/tasks.md`. Não examine outras specs, salvo quando a tarefa exigir comparação ou contexto histórico.
-2. Se `tasks.md` ainda não existir, pare antes de codar e conduza a aprovação/geração das tasks seguindo `.agents/skills/new-spec/SKILL.md`.
+1. Antes de iniciar a execução, verifique as pastas em `specs/` (ignorando `specs/_template/`) para identificar quais specs **não estão finalizadas** — isto é, specs que ainda possuem itens pendentes (`- [ ]`) em `tasks.md` ou em `## Critérios de aceite` de `spec.md`, ou que ainda não possuem `tasks.md`.
+2. Se o usuário não tiver informado explicitamente qual spec executar, liste as specs não finalizadas encontradas e **pergunte ao usuário qual spec deseja executar**, aguardando a escolha antes de codar. (Se não houver nenhuma spec pendente, informe ao usuário e encerre.)
+3. Após a definição da spec, leia somente `specs/XXX-nome-da-spec/spec.md` e `specs/XXX-nome-da-spec/tasks.md`. Não examine outras specs, salvo quando a tarefa exigir comparação ou contexto histórico.
+4. Se `tasks.md` ainda não existir, pare antes de codar e conduza a aprovação/geração das tasks seguindo `.agents/skills/new-spec/SKILL.md`.
 
 ## Etapa 2 — Padrões e skills sob demanda
 
