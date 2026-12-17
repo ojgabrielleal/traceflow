@@ -2,6 +2,7 @@ package com.traceflow.traceflow.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.junit.jupiter.api.Test;
@@ -14,6 +15,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.traceflow.traceflow.service.JwtService;
@@ -53,6 +55,16 @@ class SecurityConfigTest {
 		@GetMapping("/api/protected")
 		String protectedEndpoint() {
 			return "secret";
+		}
+
+		@PostMapping("/api/monitoring-events")
+		String createMonitoringEvent() {
+			return "created";
+		}
+
+		@GetMapping("/api/monitoring-events")
+		String listMonitoringEvents() {
+			return "events";
 		}
 	}
 
@@ -106,6 +118,18 @@ class SecurityConfigTest {
 			get("/api/protected")
 				.header(HttpHeaders.AUTHORIZATION, "Bearer invalid.token.value")
 		)
+			.andExpect(status().isForbidden());
+	}
+
+	@Test
+	void shouldAllowPublicPostAccessToMonitoringEventsEndpoint() throws Exception {
+		mockMvc.perform(post("/api/monitoring-events"))
+			.andExpect(status().isOk());
+	}
+
+	@Test
+	void shouldDenyUnauthenticatedGetAccessToMonitoringEventsEndpoint() throws Exception {
+		mockMvc.perform(get("/api/monitoring-events"))
 			.andExpect(status().isForbidden());
 	}
 }
