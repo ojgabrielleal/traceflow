@@ -2,6 +2,7 @@ package com.traceflow.traceflow.config;
 
 import java.util.List;
 
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -27,6 +28,7 @@ import lombok.RequiredArgsConstructor;
 public class SecurityConfig {
 
 	private final JwtAuthenticationFilter jwtAuthenticationFilter;
+	private final ObjectProvider<MonitoringIngestionFilter> monitoringIngestionFilterProvider;
 
 	@Value("${cors.allowed-origins:http://localhost:3000,http://localhost:5173}")
 	private List<String> allowedOrigins;
@@ -34,12 +36,12 @@ public class SecurityConfig {
 	@Value("${cors.allowed-methods:GET,POST,PUT,PATCH,DELETE,OPTIONS}")
 	private List<String> allowedMethods;
 
-	@Value("${cors.allowed-headers:Authorization,Content-Type,Accept,Origin,X-Requested-With}")
+	@Value("${cors.allowed-headers:Authorization,Content-Type,Accept,Origin,X-Requested-With,X-API-Key}")
 	private List<String> allowedHeaders;
 
 	@Bean
 	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-		return http
+		http
 			.cors(Customizer.withDefaults())
 			.csrf(AbstractHttpConfigurer::disable)
 			.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -57,8 +59,15 @@ public class SecurityConfig {
 				.requestMatchers(HttpMethod.POST, "/api/monitoring-events").permitAll()
 				.anyRequest().authenticated()
 			)
-			.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
-			.build();
+			.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+
+		MonitoringIngestionFilter monitoringIngestionFilter = monitoringIngestionFilterProvider.getIfAvailable();
+
+		if (monitoringIngestionFilter != null) {
+			http.addFilterBefore(monitoringIngestionFilter, JwtAuthenticationFilter.class);
+		}
+
+		return http.build();
 	}
 
 	@Bean

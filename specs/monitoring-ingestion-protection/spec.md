@@ -44,8 +44,8 @@ Com `POST /api/monitoring-events` acessível sem JWT para permitir o funcionamen
 
 ## Critérios de aceite
 
-- [ ] `POST /api/monitoring-events` exige `X-API-Key` válida e retorna `401` quando ausente ou inválida.
-- [ ] Requisições acima do limite configurado retornam `429 Too Many Requests` com `ErrorResponse`.
-- [ ] Limites e chaves são configuráveis via propriedades/`.env`, com exemplos em `.env.example`.
-- [ ] `sdk/traceflow-sdk.js` aceita `apiKey` na configuração e envia `X-API-Key`.
-- [ ] Testes automatizados cobrem autenticação por API Key e rate limiting e passam sem regressões.
+- [x] `POST /api/monitoring-events` exige `X-API-Key` válida e retorna `401` quando ausente ou inválida.
+- [x] Requisições acima do limite configurado retornam `429 Too Many Requests` com `ErrorResponse`.
+- [x] Limites e chaves são configuráveis via propriedades/`.env`, com exemplos em `.env.example`.
+- [x] `sdk/traceflow-sdk.js` aceita `apiKey` na configuração e envia `X-API-Key`.
+- [x] Testes automatizados cobrem autenticação por API Key e rate limiting e passam sem regressões.

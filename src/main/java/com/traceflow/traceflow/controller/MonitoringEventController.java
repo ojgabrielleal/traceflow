@@ -20,6 +20,8 @@ import com.traceflow.traceflow.service.MonitoringEventService;
 import jakarta.servlet.http.HttpServletRequest;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -67,6 +69,12 @@ public class MonitoringEventController {
 		summary = "Registrar evento de monitoramento",
 		description = "Registra um novo evento de monitoramento vinculado a um dispositivo visitante, cadastrando o visitante automaticamente caso ainda não exista."
 	)
+	@Parameter(
+		name = "X-API-Key",
+		in = ParameterIn.HEADER,
+		required = true,
+		description = "Chave de API para ingestão de eventos de monitoramento"
+	)
 	@ApiResponses({
 		@ApiResponse(
 			responseCode = "201",
@@ -76,6 +84,16 @@ public class MonitoringEventController {
 		@ApiResponse(
 			responseCode = "400",
 			description = "Dados do evento ou do visitante inválidos ou payload malformado",
+			content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
+		),
+		@ApiResponse(
+			responseCode = "401",
+			description = "API Key ausente ou inválida",
+			content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
+		),
+		@ApiResponse(
+			responseCode = "429",
+			description = "Limite de requisições excedido",
 			content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
 		)
 	})

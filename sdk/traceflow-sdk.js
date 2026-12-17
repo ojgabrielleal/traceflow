@@ -13,6 +13,7 @@
 	const state = {
 		initialized: false,
 		endpoint: null,
+		apiKey: null,
 		userId: null,
 		autoTrackPageView: true,
 		autoTrackPageLeave: true,
@@ -227,11 +228,17 @@
 		}
 
 		try {
+			const headers = {
+				'Content-Type': 'application/json'
+			};
+
+			if (state.apiKey) {
+				headers['X-API-Key'] = state.apiKey;
+			}
+
 			return globalScope.fetch(endpoint, {
 				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json'
-				},
+				headers: headers,
 				body: serializedPayload,
 				keepalive: Boolean(useKeepalive)
 			}).then(function (response) {
@@ -280,6 +287,7 @@
 		}
 
 		state.endpoint = resolvedEndpoint;
+		state.apiKey = typeof options.apiKey === 'string' && options.apiKey.trim() ? options.apiKey.trim() : null;
 		state.userId = options.userId || null;
 		state.autoTrackPageView = options.autoTrackPageView !== false;
 		state.autoTrackPageLeave = options.autoTrackPageLeave !== false;
@@ -320,7 +328,7 @@
 
 		logDebug('Enviando evento: ' + payload.eventType, payload);
 
-		if (options.useBeacon && sendWithBeacon(state.endpoint, serializedPayload)) {
+		if (options.useBeacon && !state.apiKey && sendWithBeacon(state.endpoint, serializedPayload)) {
 			return Promise.resolve(true);
 		}
 
@@ -334,6 +342,7 @@
 
 		state.initialized = false;
 		state.endpoint = null;
+		state.apiKey = null;
 		state.userId = null;
 		state.autoTrackPageView = true;
 		state.autoTrackPageLeave = true;
