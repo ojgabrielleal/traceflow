@@ -1,6 +1,8 @@
 package com.traceflow.traceflow.controller;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.nullable;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -16,6 +18,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -86,11 +89,13 @@ class MonitoringEventControllerTest {
 			now
 		);
 
-		when(monitoringEventService.store(any(MonitoringEventRequest.class)))
+		when(monitoringEventService.store(any(MonitoringEventRequest.class), eq("203.0.113.10"), eq("TraceFlowTestAgent/1.0")))
 			.thenReturn(response);
 
 		mockMvc.perform(
 			post("/api/monitoring-events")
+				.header("X-Forwarded-For", "203.0.113.10, 10.0.0.1")
+				.header(HttpHeaders.USER_AGENT, "TraceFlowTestAgent/1.0")
 				.contentType(MediaType.APPLICATION_JSON)
 				.content("""
 					{
@@ -110,12 +115,12 @@ class MonitoringEventControllerTest {
 			.andExpect(jsonPath("$.visitorDeviceId").value(visitorDeviceId.toString()))
 			.andExpect(jsonPath("$.eventType").value("page_view"));
 
-		verify(monitoringEventService).store(any(MonitoringEventRequest.class));
+		verify(monitoringEventService).store(any(MonitoringEventRequest.class), eq("203.0.113.10"), eq("TraceFlowTestAgent/1.0"));
 	}
 
 	@Test
 	void storeShouldReturnBadRequestWhenEventDataIsInvalid() throws Exception {
-		when(monitoringEventService.store(any(MonitoringEventRequest.class)))
+		when(monitoringEventService.store(any(MonitoringEventRequest.class), nullable(String.class), nullable(String.class)))
 			.thenThrow(new InvalidMonitoringEventDataException("eventType é obrigatório"));
 
 		mockMvc.perform(
@@ -134,7 +139,7 @@ class MonitoringEventControllerTest {
 
 	@Test
 	void storeShouldReturnBadRequestWhenVisitorDeviceDataIsInvalid() throws Exception {
-		when(monitoringEventService.store(any(MonitoringEventRequest.class)))
+		when(monitoringEventService.store(any(MonitoringEventRequest.class), nullable(String.class), nullable(String.class)))
 			.thenThrow(new InvalidVisitorDeviceDataException("deviceToken é obrigatório"));
 
 		mockMvc.perform(

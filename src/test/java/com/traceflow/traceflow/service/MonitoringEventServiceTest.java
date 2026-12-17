@@ -16,6 +16,7 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
@@ -120,6 +121,56 @@ class MonitoringEventServiceTest {
 		verify(visitorDeviceRepository).findByUuid(visitorDeviceId);
 		verifyNoInteractions(visitorDeviceService);
 		verify(monitoringEventRepository).save(any(MonitoringEvent.class));
+	}
+
+	@Test
+	void storeShouldEnrichEventIpAndVisitorDeviceMetadataFromHttpRequest() {
+		UUID visitorDeviceId = UUID.randomUUID();
+		VisitorDeviceRequest visitorDevice = new VisitorDeviceRequest(
+			"device-token-enrich",
+			null,
+			null,
+			null,
+			"pt-BR",
+			"America/Sao_Paulo",
+			"1920x1080",
+			"10.0.0.1",
+			null
+		);
+		MonitoringEventRequest request = new MonitoringEventRequest(
+			null,
+			visitorDevice,
+			"session-enrich",
+			"page_view",
+			"https://traceflow.dev/pricing",
+			null,
+			"10.0.0.1",
+			null,
+			null,
+			null
+		);
+		VisitorDevice savedDevice = VisitorDevice.builder()
+			.uuid(visitorDeviceId)
+			.deviceToken("device-token-enrich")
+			.build();
+
+		when(visitorDeviceService.registerOrUpdate(any(VisitorDeviceRequest.class)))
+			.thenReturn(savedDevice);
+		when(monitoringEventRepository.save(any(MonitoringEvent.class)))
+			.thenAnswer(invocation -> invocation.getArgument(0));
+
+		MonitoringEventResponse saved = monitoringEventService.store(
+			request,
+			"203.0.113.50",
+			"Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
+		);
+
+		ArgumentCaptor<VisitorDeviceRequest> deviceCaptor = ArgumentCaptor.forClass(VisitorDeviceRequest.class);
+		verify(visitorDeviceService).registerOrUpdate(deviceCaptor.capture());
+
+		assertEquals("203.0.113.50", saved.ipAddress());
+		assertEquals("203.0.113.50", deviceCaptor.getValue().lastIp());
+		assertEquals("Mozilla/5.0 (Windows NT 10.0; Win64; x64)", deviceCaptor.getValue().userAgent());
 	}
 
 	@Test

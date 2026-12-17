@@ -2,6 +2,7 @@ package com.traceflow.traceflow.controller;
 
 import java.util.List;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,7 +14,10 @@ import org.springframework.web.bind.annotation.RestController;
 import com.traceflow.traceflow.dto.ErrorResponse;
 import com.traceflow.traceflow.dto.monitoringevent.MonitoringEventRequest;
 import com.traceflow.traceflow.dto.monitoringevent.MonitoringEventResponse;
+import com.traceflow.traceflow.service.ClientIpExtractor;
 import com.traceflow.traceflow.service.MonitoringEventService;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
@@ -75,7 +79,14 @@ public class MonitoringEventController {
 			content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
 		)
 	})
-	public ResponseEntity<MonitoringEventResponse> store(@RequestBody MonitoringEventRequest payload) {
-		return ResponseEntity.status(HttpStatus.CREATED).body(monitoringEvents.store(payload));
+	public ResponseEntity<MonitoringEventResponse> store(
+		@RequestBody MonitoringEventRequest payload,
+		HttpServletRequest httpRequest
+	) {
+		String clientIp = ClientIpExtractor.extract(httpRequest);
+		String userAgent = httpRequest.getHeader(HttpHeaders.USER_AGENT);
+
+		return ResponseEntity.status(HttpStatus.CREATED)
+			.body(monitoringEvents.store(payload, clientIp, userAgent));
 	}
 }

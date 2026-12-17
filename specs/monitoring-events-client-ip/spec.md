@@ -41,7 +41,7 @@ Atualmente, `ipAddress` e `lastIp` dependem de serem enviados no payload pelo cl
 
 ## Critérios de aceite
 
-- [ ] `POST /api/monitoring-events` extrai automaticamente o IP real da requisição (`X-Forwarded-For`, `X-Real-IP` ou `remoteAddr`).
-- [ ] `MonitoringEvent.ipAddress` e `VisitorDevice.lastIp` são preenchidos automaticamente com o IP extraído.
-- [ ] O header `User-Agent` é usado como fallback quando `visitorDevice.userAgent` não é enviado no payload.
-- [ ] Testes unitários e de controller cobrem todos os cenários e passam sem regressões.
+- [x] `POST /api/monitoring-events` extrai automaticamente o IP real da requisição (`X-Forwarded-For`, `X-Real-IP` ou `remoteAddr`).
+- [x] `MonitoringEvent.ipAddress` e `VisitorDevice.lastIp` são preenchidos automaticamente com o IP extraído.
+- [x] O header `User-Agent` é usado como fallback quando `visitorDevice.userAgent` não é enviado no payload.
+- [x] Testes unitários e de controller cobrem todos os cenários e passam sem regressões.
