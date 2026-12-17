@@ -1,8 +1,11 @@
 package com.traceflow.traceflow.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.junit.jupiter.api.Test;
@@ -130,6 +133,39 @@ class SecurityConfigTest {
 	@Test
 	void shouldDenyUnauthenticatedGetAccessToMonitoringEventsEndpoint() throws Exception {
 		mockMvc.perform(get("/api/monitoring-events"))
+			.andExpect(status().isForbidden());
+	}
+
+	@Test
+	void shouldAllowCorsPreflightRequestForAllowedOrigin() throws Exception {
+		mockMvc.perform(
+			options("/api/monitoring-events")
+				.header(HttpHeaders.ORIGIN, "http://localhost:3000")
+				.header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST")
+				.header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, "Content-Type")
+		)
+			.andExpect(status().isOk())
+			.andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:3000"))
+			.andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_METHODS, containsString("POST")));
+	}
+
+	@Test
+	void shouldIncludeCorsHeadersOnPostMonitoringEventsForAllowedOrigin() throws Exception {
+		mockMvc.perform(
+			post("/api/monitoring-events")
+				.header(HttpHeaders.ORIGIN, "http://localhost:3000")
+		)
+			.andExpect(status().isOk())
+			.andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:3000"));
+	}
+
+	@Test
+	void shouldRejectCorsPreflightRequestForDisallowedOrigin() throws Exception {
+		mockMvc.perform(
+			options("/api/monitoring-events")
+				.header(HttpHeaders.ORIGIN, "https://disallowed.example.com")
+				.header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST")
+		)
 			.andExpect(status().isForbidden());
 	}
 }

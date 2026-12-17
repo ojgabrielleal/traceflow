@@ -36,7 +36,7 @@ O endpoint `POST /api/monitoring-events` já foi liberado para acesso público n
 
 ## Critérios de aceite
 
-- [ ] CORS está habilitado no `SecurityConfig` com `CorsConfigurationSource` configurável via propriedades/variáveis de ambiente.
-- [ ] Requisições preflight `OPTIONS` para `/api/monitoring-events` respondem corretamente sem exigir autenticação JWT.
-- [ ] `.env.example` documenta as variáveis de configuração de CORS.
-- [ ] Testes automatizados cobrem origens permitidas e rejeitadas e passam sem regressões.
+- [x] CORS está habilitado no `SecurityConfig` com `CorsConfigurationSource` configurável via propriedades/variáveis de ambiente.
+- [x] Requisições preflight `OPTIONS` para `/api/monitoring-events` respondem corretamente sem exigir autenticação JWT.
+- [x] `.env.example` documenta as variáveis de configuração de CORS.
+- [x] Testes automatizados cobrem origens permitidas e rejeitadas e passam sem regressões.
