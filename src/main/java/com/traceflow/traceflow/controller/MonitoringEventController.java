@@ -17,6 +17,7 @@ import com.traceflow.traceflow.dto.ErrorResponse;
 import com.traceflow.traceflow.dto.PageResponse;
 import com.traceflow.traceflow.dto.monitoringevent.MonitoringEventRequest;
 import com.traceflow.traceflow.dto.monitoringevent.MonitoringEventResponse;
+import com.traceflow.traceflow.dto.monitoringevent.MonitoringMetricsResponse;
 import com.traceflow.traceflow.service.ClientIpExtractor;
 import com.traceflow.traceflow.service.MonitoringEventService;
 
@@ -77,6 +78,33 @@ public class MonitoringEventController {
 		return ResponseEntity.ok(
 			monitoringEvents.index(page, size, sort, eventType, visitorDeviceId, sessionId, startDate, endDate)
 		);
+	}
+
+	/**
+	 * Retorna métricas agregadas de monitoramento no período informado.
+	 */
+	@GetMapping("/metrics")
+	@Operation(
+		summary = "Consultar métricas de monitoramento",
+		description = "Retorna totais de eventos, dispositivos únicos, sessões, contagem por tipo e páginas mais acessadas."
+	)
+	@ApiResponses({
+		@ApiResponse(
+			responseCode = "200",
+			description = "Métricas retornadas com sucesso",
+			content = @Content(mediaType = "application/json", schema = @Schema(implementation = MonitoringMetricsResponse.class))
+		),
+		@ApiResponse(
+			responseCode = "400",
+			description = "Intervalo de datas inválido",
+			content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
+		)
+	})
+	public ResponseEntity<MonitoringMetricsResponse> metrics(
+		@RequestParam(required = false) Instant startDate,
+		@RequestParam(required = false) Instant endDate
+	) {
+		return ResponseEntity.ok(monitoringEvents.metrics(startDate, endDate));
 	}
 
 	/**

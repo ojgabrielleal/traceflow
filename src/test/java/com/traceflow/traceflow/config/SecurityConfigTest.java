@@ -69,6 +69,16 @@ class SecurityConfigTest {
 		String listMonitoringEvents() {
 			return "events";
 		}
+
+		@GetMapping("/api/monitoring-events/metrics")
+		String monitoringMetrics() {
+			return "metrics";
+		}
+
+		@GetMapping("/api/visitor-devices")
+		String listVisitorDevices() {
+			return "devices";
+		}
 	}
 
 	@Test
@@ -166,6 +176,15 @@ class SecurityConfigTest {
 				.header(HttpHeaders.ORIGIN, "https://disallowed.example.com")
 				.header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST")
 		)
+			.andExpect(status().isForbidden());
+	}
+
+	@Test
+	void shouldDenyUnauthenticatedAccessToVisitorDevicesAndMetricsEndpoints() throws Exception {
+		mockMvc.perform(get("/api/visitor-devices"))
+			.andExpect(status().isForbidden());
+
+		mockMvc.perform(get("/api/monitoring-events/metrics"))
 			.andExpect(status().isForbidden());
 	}
 }

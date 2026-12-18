@@ -2,11 +2,14 @@ package com.traceflow.traceflow.service;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -15,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.traceflow.traceflow.dto.PageResponse;
 import com.traceflow.traceflow.dto.monitoringevent.MonitoringEventRequest;
 import com.traceflow.traceflow.dto.monitoringevent.MonitoringEventResponse;
+import com.traceflow.traceflow.dto.monitoringevent.MonitoringMetricsResponse;
 import com.traceflow.traceflow.dto.visitordevice.VisitorDeviceRequest;
 import com.traceflow.traceflow.entity.MonitoringEvent;
 import com.traceflow.traceflow.entity.VisitorDevice;
@@ -37,6 +41,7 @@ import lombok.RequiredArgsConstructor;
 public class MonitoringEventService {
 
 	private static final Set<String> ALLOWED_SORT_FIELDS = Set.of("createdAt", "occurredAt", "eventType");
+	private static final int TOP_PAGES_LIMIT = 10;
 
 	private final MonitoringEventRepository monitoringEventRepository;
 	private final MonitoringEventValidation monitoringEventValidation;
@@ -92,6 +97,41 @@ public class MonitoringEventService {
 			.map(monitoringEventMapper::toResponse);
 
 		return PageResponse.from(resultPage);
+	}
+
+	/**
+	 * Retorna métricas agregadas de monitoramento para o período informado.
+	 */
+	@Transactional(readOnly = true)
+	public MonitoringMetricsResponse metrics(Instant startDate, Instant endDate) {
+		PaginationUtils.validateDateRange(startDate, endDate, InvalidMonitoringEventDataException::new);
+
+		long totalEvents = monitoringEventRepository.countByPeriod(startDate, endDate);
+		long uniqueDevices = monitoringEventRepository.countDistinctDevicesByPeriod(startDate, endDate);
+		long uniqueSessions = monitoringEventRepository.countDistinctSessionsByPeriod(startDate, endDate);
+
+		Map<String, Long> eventsByType = new LinkedHashMap<>();
+
+		for (Object[] row : monitoringEventRepository.countGroupedByEventType(startDate, endDate)) {
+			eventsByType.put((String) row[0], ((Number) row[1]).longValue());
+		}
+
+		List<MonitoringMetricsResponse.TopPageMetric> topPages = monitoringEventRepository
+			.findTopPagesByPeriod(startDate, endDate, PageRequest.of(0, TOP_PAGES_LIMIT))
+			.stream()
+			.map(row -> new MonitoringMetricsResponse.TopPageMetric(
+				(String) row[0],
+				((Number) row[1]).longValue()
+			))
+			.toList();
+
+		return new MonitoringMetricsResponse(
+			totalEvents,
+			uniqueDevices,
+			uniqueSessions,
+			eventsByType,
+			topPages
+		);
 	}
 
 	private Specification<MonitoringEvent> buildFilterSpecification(

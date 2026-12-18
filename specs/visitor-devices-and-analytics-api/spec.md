@@ -47,7 +47,7 @@ O backend já persiste `visitor_devices` e `monitoring_events`, mas atualmente s
 
 ## Critérios de aceite
 
-- [ ] `GET /api/visitor-devices` e `GET /api/visitor-devices/{uuid}` funcionam com autenticação JWT e retornam `404` quando o UUID não existe.
-- [ ] `GET /api/monitoring-events/metrics` retorna métricas agregadas corretas com suporte a filtro por período (`startDate`/`endDate`).
-- [ ] Endpoints estão documentados no Swagger/OpenAPI.
-- [ ] Testes automatizados cobrem consultas de dispositivos, métricas e proteção JWT, passando sem regressões.
+- [x] `GET /api/visitor-devices` e `GET /api/visitor-devices/{uuid}` funcionam com autenticação JWT e retornam `404` quando o UUID não existe.
+- [x] `GET /api/monitoring-events/metrics` retorna métricas agregadas corretas com suporte a filtro por período (`startDate`/`endDate`).
+- [x] Endpoints estão documentados no Swagger/OpenAPI.
+- [x] Testes automatizados cobrem consultas de dispositivos, métricas e proteção JWT, passando sem regressões.

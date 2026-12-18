@@ -15,8 +15,8 @@ import com.traceflow.traceflow.dto.ErrorResponse;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-	@ExceptionHandler(UserNotFoundException.class)
-	public ResponseEntity<ErrorResponse> onMissingUser(UserNotFoundException ex) {
+	@ExceptionHandler({ UserNotFoundException.class, VisitorDeviceNotFoundException.class })
+	public ResponseEntity<ErrorResponse> onMissingResource(RuntimeException ex) {
 		return errorOf(HttpStatus.NOT_FOUND, ex.getMessage());
 	}
 
