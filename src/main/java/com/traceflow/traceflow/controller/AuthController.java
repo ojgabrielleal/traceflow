@@ -8,9 +8,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.traceflow.traceflow.dto.ErrorResponse;
 import com.traceflow.traceflow.dto.auth.AuthTokenResponse;
+import com.traceflow.traceflow.dto.auth.ForgotPasswordRequest;
 import com.traceflow.traceflow.dto.auth.LoginRequest;
 import com.traceflow.traceflow.dto.auth.LogoutRequest;
 import com.traceflow.traceflow.dto.auth.RenewTokenRequest;
+import com.traceflow.traceflow.dto.auth.ResetPasswordRequest;
 import com.traceflow.traceflow.service.AuthService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -80,6 +82,44 @@ public class AuthController {
 	@PostMapping("/logout")
 	public ResponseEntity<Void> logout(@RequestBody LogoutRequest request) {
 		authService.logout(request);
+
+		return ResponseEntity.noContent().build();
+	}
+
+	/**
+	 * Solicita a recuperação de senha por e-mail sem expor se o usuário existe.
+	 */
+	@Operation(
+		summary = "Solicitar recuperação de senha",
+		description = "Gera um token temporário de uso único para redefinição de senha caso o e-mail esteja ativo."
+	)
+	@ApiResponses({
+		@ApiResponse(responseCode = "202", description = "Solicitação aceita para processamento"),
+		@ApiResponse(responseCode = "400", description = "Payload inválido",
+			content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+	})
+	@PostMapping("/forgot-password")
+	public ResponseEntity<Void> forgotPassword(@RequestBody ForgotPasswordRequest request) {
+		authService.forgotPassword(request);
+
+		return ResponseEntity.accepted().build();
+	}
+
+	/**
+	 * Redefine a senha do usuário a partir de um token temporário válido.
+	 */
+	@Operation(
+		summary = "Redefinir senha",
+		description = "Valida e consome o token temporário de recuperação e atualiza a senha do usuário."
+	)
+	@ApiResponses({
+		@ApiResponse(responseCode = "204", description = "Senha redefinida com sucesso"),
+		@ApiResponse(responseCode = "400", description = "Token inválido, expirado ou nova senha inválida",
+			content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+	})
+	@PostMapping("/reset-password")
+	public ResponseEntity<Void> resetPassword(@RequestBody ResetPasswordRequest request) {
+		authService.resetPassword(request);
 
 		return ResponseEntity.noContent().build();
 	}

@@ -46,8 +46,8 @@ Atualmente, `UserService.update` atualiza apenas `email`, `firstName`, `lastName
 
 ## Critérios de aceite
 
-- [ ] `PATCH /api/users/{uuid}/password` altera a senha após validar a senha atual e persiste o novo hash BCrypt.
-- [ ] `POST /api/auth/forgot-password` gera token temporário no Redis com TTL configurável sem vazar se o e-mail existe na base.
-- [ ] `POST /api/auth/reset-password` valida e consome o token de uso único, atualizando a senha com BCrypt.
-- [ ] Endpoints estão documentados no Swagger/OpenAPI e protegidos adequadamente no `SecurityConfig`.
-- [ ] Testes automatizados cobrem todos os cenários e passam sem regressões.
+- [x] `PATCH /api/users/{uuid}/password` altera a senha após validar a senha atual e persiste o novo hash BCrypt.
+- [x] `POST /api/auth/forgot-password` gera token temporário no Redis com TTL configurável sem vazar se o e-mail existe na base.
+- [x] `POST /api/auth/reset-password` valida e consome o token de uso único, atualizando a senha com BCrypt.
+- [x] Endpoints estão documentados no Swagger/OpenAPI e protegidos adequadamente no `SecurityConfig`.
+- [x] Testes automatizados cobrem todos os cenários e passam sem regressões.

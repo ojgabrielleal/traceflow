@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -18,6 +19,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -78,6 +80,21 @@ class SecurityConfigTest {
 		@GetMapping("/api/visitor-devices")
 		String listVisitorDevices() {
 			return "devices";
+		}
+
+		@PostMapping("/api/auth/forgot-password")
+		String forgotPassword() {
+			return "accepted";
+		}
+
+		@PostMapping("/api/auth/reset-password")
+		String resetPassword() {
+			return "reset";
+		}
+
+		@PatchMapping("/api/users/{uuid}/password")
+		String changePassword() {
+			return "changed";
 		}
 	}
 
@@ -185,6 +202,18 @@ class SecurityConfigTest {
 			.andExpect(status().isForbidden());
 
 		mockMvc.perform(get("/api/monitoring-events/metrics"))
+			.andExpect(status().isForbidden());
+	}
+
+	@Test
+	void shouldAllowPublicAccessToPasswordRecoveryEndpointsAndProtectPasswordChange() throws Exception {
+		mockMvc.perform(post("/api/auth/forgot-password"))
+			.andExpect(status().isOk());
+
+		mockMvc.perform(post("/api/auth/reset-password"))
+			.andExpect(status().isOk());
+
+		mockMvc.perform(patch("/api/users/550e8400-e29b-41d4-a716-446655440000/password"))
 			.andExpect(status().isForbidden());
 	}
 }

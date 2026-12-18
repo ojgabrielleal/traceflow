@@ -3,27 +3,31 @@ package com.traceflow.traceflow.service;
 import java.time.Duration;
 import java.time.Instant;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.traceflow.traceflow.dto.auth.AuthTokenResponse;
+import com.traceflow.traceflow.dto.auth.ForgotPasswordRequest;
 import com.traceflow.traceflow.dto.auth.LoginRequest;
 import com.traceflow.traceflow.dto.auth.LogoutRequest;
 import com.traceflow.traceflow.dto.auth.RenewTokenRequest;
+import com.traceflow.traceflow.dto.auth.ResetPasswordRequest;
 import com.traceflow.traceflow.entity.User;
 import com.traceflow.traceflow.entity.UserStatus;
 import com.traceflow.traceflow.exception.InvalidAuthDataException;
 import com.traceflow.traceflow.exception.InvalidCredentialsException;
 import com.traceflow.traceflow.repository.UserRepository;
+import com.traceflow.traceflow.service.interfaces.PasswordResetNotificationService;
+import com.traceflow.traceflow.service.interfaces.PasswordResetTokenService;
 import com.traceflow.traceflow.service.interfaces.RefreshTokenRevocationService;
-
-import lombok.RequiredArgsConstructor;
+import com.traceflow.traceflow.service.validations.UserValidation;
 
 /**
  * Serviço responsável pelo fluxo de autenticação (login, renew e logout).
  */
 @Service
-@RequiredArgsConstructor
 public class AuthService {
 
 	private static final String TOKEN_TYPE = "Bearer";
@@ -34,6 +38,40 @@ public class AuthService {
 	private final PasswordEncoder passwordEncoder;
 	private final JwtService jwtService;
 	private final RefreshTokenRevocationService refreshTokenRevocationService;
+	private final PasswordResetTokenService passwordResetTokenService;
+	private final PasswordResetNotificationService passwordResetNotificationService;
+	private final UserValidation userValidation;
+
+	@Value("${auth.password-reset.ttl-minutes:15}")
+	private long passwordResetTtlMinutes = 15L;
+
+	@Autowired
+	public AuthService(
+		UserRepository userRepository,
+		PasswordEncoder passwordEncoder,
+		JwtService jwtService,
+		RefreshTokenRevocationService refreshTokenRevocationService,
+		PasswordResetTokenService passwordResetTokenService,
+		PasswordResetNotificationService passwordResetNotificationService,
+		UserValidation userValidation
+	) {
+		this.userRepository = userRepository;
+		this.passwordEncoder = passwordEncoder;
+		this.jwtService = jwtService;
+		this.refreshTokenRevocationService = refreshTokenRevocationService;
+		this.passwordResetTokenService = passwordResetTokenService;
+		this.passwordResetNotificationService = passwordResetNotificationService;
+		this.userValidation = userValidation;
+	}
+
+	public AuthService(
+		UserRepository userRepository,
+		PasswordEncoder passwordEncoder,
+		JwtService jwtService,
+		RefreshTokenRevocationService refreshTokenRevocationService
+	) {
+		this(userRepository, passwordEncoder, jwtService, refreshTokenRevocationService, null, null, new UserValidation());
+	}
 
 	/**
 	 * Autentica o usuário por e-mail e senha e emite access token e refresh token.
@@ -102,6 +140,47 @@ public class AuthService {
 		if (!remainingTtl.isNegative() && !remainingTtl.isZero()) {
 			refreshTokenRevocationService.revoke(refreshToken, remainingTtl);
 		}
+	}
+
+	/**
+	 * Inicia o fluxo de recuperação de senha gerando um token temporário no Redis
+	 * sem revelar se o e-mail existe na base.
+	 */
+	public void forgotPassword(ForgotPasswordRequest request) {
+		if (request == null || isBlank(request.email())) {
+			throw new InvalidAuthDataException("E-mail é obrigatório");
+		}
+
+		String email = request.email().trim();
+
+		userRepository.findByEmail(email)
+			.filter(found -> found.getStatus() == UserStatus.ACTIVE)
+			.ifPresent(user -> {
+				Duration ttl = Duration.ofMinutes(Math.max(1L, passwordResetTtlMinutes));
+				String token = passwordResetTokenService.createToken(user.getEmail(), ttl);
+				passwordResetNotificationService.sendPasswordResetToken(user.getEmail(), token, ttl);
+			});
+	}
+
+	/**
+	 * Valida e consome o token temporário de uso único para redefinir a senha do usuário.
+	 */
+	public void resetPassword(ResetPasswordRequest request) {
+		if (request == null || isBlank(request.token())) {
+			throw new InvalidAuthDataException("Token de recuperação é obrigatório");
+		}
+
+		userValidation.validateNewPassword(request.newPassword());
+
+		String email = passwordResetTokenService.consumeToken(request.token().trim())
+			.orElseThrow(() -> new InvalidAuthDataException("Token de recuperação inválido ou expirado"));
+
+		User user = userRepository.findByEmail(email)
+			.filter(found -> found.getStatus() == UserStatus.ACTIVE)
+			.orElseThrow(() -> new InvalidAuthDataException("Token de recuperação inválido ou expirado"));
+
+		user.setPassword(passwordEncoder.encode(request.newPassword()));
+		userRepository.save(user);
 	}
 
 	private boolean isBlank(String value) {

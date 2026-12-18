@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.traceflow.traceflow.dto.ErrorResponse;
 import com.traceflow.traceflow.dto.PageResponse;
+import com.traceflow.traceflow.dto.user.ChangePasswordRequest;
 import com.traceflow.traceflow.dto.user.UserRequest;
 import com.traceflow.traceflow.dto.user.UserResponse;
 import com.traceflow.traceflow.entity.UserStatus;
@@ -169,6 +171,45 @@ public class UserController {
 		@PathVariable UUID uuid
 	) {
 		users.delete(uuid);
+		return ResponseEntity.noContent().build();
+	}
+
+	/**
+	 * Altera a senha de um usuário autenticado.
+	 */
+	@PatchMapping("/{uuid}/password")
+	@Operation(
+		summary = "Alterar senha do usuário",
+		description = "Valida a senha atual e atualiza a senha do usuário identificado pelo UUID."
+	)
+	@ApiResponses({
+		@ApiResponse(
+			responseCode = "204",
+			description = "Senha alterada com sucesso",
+			content = @Content
+		),
+		@ApiResponse(
+			responseCode = "400",
+			description = "UUID ou payload inválido",
+			content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
+		),
+		@ApiResponse(
+			responseCode = "401",
+			description = "Senha atual inválida",
+			content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
+		),
+		@ApiResponse(
+			responseCode = "404",
+			description = "Usuário não encontrado",
+			content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
+		)
+	})
+	public ResponseEntity<Void> changePassword(
+		@Parameter(description = "UUID do usuário", example = "550e8400-e29b-41d4-a716-446655440000")
+		@PathVariable UUID uuid,
+		@RequestBody ChangePasswordRequest payload
+	) {
+		users.changePassword(uuid, payload);
 		return ResponseEntity.noContent().build();
 	}
 }

@@ -5,6 +5,7 @@ import java.util.regex.Pattern;
 
 import org.springframework.stereotype.Component;
 
+import com.traceflow.traceflow.dto.user.ChangePasswordRequest;
 import com.traceflow.traceflow.dto.user.UserRequest;
 import com.traceflow.traceflow.exception.InvalidUserDataException;
 
@@ -15,6 +16,7 @@ import com.traceflow.traceflow.exception.InvalidUserDataException;
 public class UserValidation {
 
 	private static final int MAX_EMAIL_LENGTH = 255;
+	private static final int MIN_PASSWORD_LENGTH = 8;
 	private static final int MAX_PASSWORD_LENGTH = 255;
 	private static final int MAX_NAME_LENGTH = 100;
 	private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
@@ -54,6 +56,37 @@ public class UserValidation {
 	public void validateUuid(UUID uuid) {
 		if (uuid == null) {
 			throw new InvalidUserDataException("UUID do usuário é obrigatório");
+		}
+	}
+
+	/**
+	 * Valida o UUID e o payload de alteração de senha.
+	 */
+	public void validateChangePasswordRequest(UUID uuid, ChangePasswordRequest request) {
+		validateUuid(uuid);
+
+		if (request == null) {
+			throw new InvalidUserDataException("Payload de alteração de senha é obrigatório");
+		}
+
+		validateRequiredText(request.currentPassword(), "currentPassword", MAX_PASSWORD_LENGTH);
+		validateNewPassword(request.newPassword());
+
+		if (request.currentPassword().equals(request.newPassword())) {
+			throw new InvalidUserDataException("A nova senha deve ser diferente da senha atual");
+		}
+	}
+
+	/**
+	 * Valida os requisitos mínimos de uma nova senha.
+	 */
+	public void validateNewPassword(String newPassword) {
+		validateRequiredText(newPassword, "newPassword", MAX_PASSWORD_LENGTH);
+
+		if (newPassword.length() < MIN_PASSWORD_LENGTH) {
+			throw new InvalidUserDataException(
+				"Campo 'newPassword' deve ter no mínimo " + MIN_PASSWORD_LENGTH + " caracteres"
+			);
 		}
 	}
 

@@ -54,7 +54,9 @@ public class SecurityConfig {
 					"/actuator/health",
 					"/api/auth/login",
 					"/api/auth/renew",
-					"/api/auth/logout"
+					"/api/auth/logout",
+					"/api/auth/forgot-password",
+					"/api/auth/reset-password"
 				).permitAll()
 				.requestMatchers(HttpMethod.POST, "/api/monitoring-events").permitAll()
 				.anyRequest().authenticated()

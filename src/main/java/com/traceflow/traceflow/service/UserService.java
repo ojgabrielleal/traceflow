@@ -13,11 +13,13 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.traceflow.traceflow.dto.PageResponse;
+import com.traceflow.traceflow.dto.user.ChangePasswordRequest;
 import com.traceflow.traceflow.dto.user.UserRequest;
 import com.traceflow.traceflow.dto.user.UserResponse;
 import com.traceflow.traceflow.entity.User;
 import com.traceflow.traceflow.entity.UserStatus;
 import com.traceflow.traceflow.exception.DuplicateEmailException;
+import com.traceflow.traceflow.exception.InvalidCredentialsException;
 import com.traceflow.traceflow.exception.InvalidUserDataException;
 import com.traceflow.traceflow.exception.UserNotFoundException;
 import com.traceflow.traceflow.mapper.UserMapper;
@@ -135,6 +137,22 @@ public class UserService {
 		userMapper.toEntity(request, existing);
 
 		return userMapper.toResponse(userRepository.save(existing));
+	}
+
+	/**
+	 * Altera a senha de um usuário autenticado após validar a senha atual.
+	 */
+	public void changePassword(UUID uuid, ChangePasswordRequest request) {
+		userValidation.validateChangePasswordRequest(uuid, request);
+
+		User existing = findUserOrThrow(uuid);
+
+		if (!passwordEncoder.matches(request.currentPassword(), existing.getPassword())) {
+			throw new InvalidCredentialsException("Senha atual inválida");
+		}
+
+		existing.setPassword(passwordEncoder.encode(request.newPassword()));
+		userRepository.save(existing);
 	}
 
 	/**

@@ -7,6 +7,7 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
+import com.traceflow.traceflow.dto.user.ChangePasswordRequest;
 import com.traceflow.traceflow.dto.user.UserRequest;
 import com.traceflow.traceflow.entity.UserStatus;
 import com.traceflow.traceflow.exception.InvalidUserDataException;
@@ -123,5 +124,24 @@ class UserValidationTest {
 		assertThatThrownBy(() -> userValidation.validateUuid(null))
 			.isInstanceOf(InvalidUserDataException.class)
 			.hasMessage("UUID do usuário é obrigatório");
+	}
+
+	@Test
+	void validateChangePasswordRequestShouldPassWhenValidAndThrowWhenInvalid() {
+		UUID uuid = UUID.randomUUID();
+		ChangePasswordRequest validRequest = new ChangePasswordRequest("old-password", "new-strong-password");
+		ChangePasswordRequest shortPassword = new ChangePasswordRequest("old-password", "1234567");
+		ChangePasswordRequest samePassword = new ChangePasswordRequest("same-password", "same-password");
+
+		assertThatCode(() -> userValidation.validateChangePasswordRequest(uuid, validRequest))
+			.doesNotThrowAnyException();
+
+		assertThatThrownBy(() -> userValidation.validateChangePasswordRequest(uuid, shortPassword))
+			.isInstanceOf(InvalidUserDataException.class)
+			.hasMessage("Campo 'newPassword' deve ter no mínimo 8 caracteres");
+
+		assertThatThrownBy(() -> userValidation.validateChangePasswordRequest(uuid, samePassword))
+			.isInstanceOf(InvalidUserDataException.class)
+			.hasMessage("A nova senha deve ser diferente da senha atual");
 	}
 }
