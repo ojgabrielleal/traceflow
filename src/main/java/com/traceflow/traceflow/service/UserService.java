@@ -1,20 +1,31 @@
 package com.traceflow.traceflow.service;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.traceflow.traceflow.dto.PageResponse;
 import com.traceflow.traceflow.dto.user.UserRequest;
 import com.traceflow.traceflow.dto.user.UserResponse;
 import com.traceflow.traceflow.entity.User;
 import com.traceflow.traceflow.entity.UserStatus;
 import com.traceflow.traceflow.exception.DuplicateEmailException;
+import com.traceflow.traceflow.exception.InvalidUserDataException;
 import com.traceflow.traceflow.exception.UserNotFoundException;
 import com.traceflow.traceflow.mapper.UserMapper;
 import com.traceflow.traceflow.repository.UserRepository;
+import com.traceflow.traceflow.service.validations.PaginationUtils;
 import com.traceflow.traceflow.service.validations.UserValidation;
+
+import jakarta.persistence.criteria.Predicate;
 
 import lombok.RequiredArgsConstructor;
 
@@ -24,6 +35,8 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 public class UserService {
+
+	private static final Set<String> ALLOWED_SORT_FIELDS = Set.of("createdAt", "email", "firstName", "lastName", "status");
 
 	private final UserRepository userRepository;
 	private final UserMapper userMapper;
@@ -37,6 +50,57 @@ public class UserService {
 		return userRepository.findAll().stream()
 			.map(userMapper::toResponse)
 			.toList();
+	}
+
+	/**
+	 * Lista usuários cadastrados de forma paginada e filtrada.
+	 */
+	public PageResponse<UserResponse> index(
+		Integer page,
+		Integer size,
+		String sort,
+		UserStatus status,
+		String search
+	) {
+		Pageable pageable = PaginationUtils.buildPageable(
+			page,
+			size,
+			sort,
+			ALLOWED_SORT_FIELDS,
+			"createdAt",
+			InvalidUserDataException::new
+		);
+
+		Specification<User> specification = buildFilterSpecification(status, search);
+
+		Page<UserResponse> resultPage = userRepository.findAll(specification, pageable)
+			.map(userMapper::toResponse);
+
+		return PageResponse.from(resultPage);
+	}
+
+	private Specification<User> buildFilterSpecification(UserStatus status, String search) {
+		return (root, query, cb) -> {
+			List<Predicate> predicates = new ArrayList<>();
+
+			if (status != null) {
+				predicates.add(cb.equal(root.get("status"), status));
+			}
+
+			if (search != null && !search.isBlank()) {
+				String pattern = "%" + search.trim().toLowerCase(Locale.ROOT) + "%";
+
+				predicates.add(
+					cb.or(
+						cb.like(cb.lower(root.get("email")), pattern),
+						cb.like(cb.lower(root.get("firstName")), pattern),
+						cb.like(cb.lower(root.get("lastName")), pattern)
+					)
+				);
+			}
+
+			return cb.and(predicates.toArray(new Predicate[0]));
+		};
 	}
 
 	/**

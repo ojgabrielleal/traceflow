@@ -24,6 +24,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.traceflow.traceflow.dto.PageResponse;
 import com.traceflow.traceflow.dto.user.UserRequest;
 import com.traceflow.traceflow.dto.user.UserResponse;
 import com.traceflow.traceflow.entity.UserStatus;
@@ -55,23 +56,34 @@ class UserControllerTest {
 			now
 		);
 
-		when(userService.index())
-			.thenReturn(List.of(user));
+		PageResponse<UserResponse> pageResponse = new PageResponse<>(
+			List.of(user),
+			0,
+			20,
+			1,
+			1,
+			true,
+			true
+		);
+
+		when(userService.index(null, null, null, null, null))
+			.thenReturn(pageResponse);
 
 		mockMvc.perform(get("/api/users"))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.length()").value(1))
-			.andExpect(jsonPath("$[0].uuid").value(uuid.toString()))
-			.andExpect(jsonPath("$[0].email").value("alice@traceflow.com"))
-			.andExpect(jsonPath("$[0].firstName").value("Alice"))
-			.andExpect(jsonPath("$[0].lastName").value("Silva"))
-			.andExpect(jsonPath("$[0].status").value("ACTIVE"))
-			.andExpect(jsonPath("$[0].createdAt").value(now.toString()))
-			.andExpect(jsonPath("$[0].updatedAt").value(now.toString()))
-			.andExpect(jsonPath("$[0].password").doesNotExist())
-			.andExpect(jsonPath("$[0].id").doesNotExist());
+			.andExpect(jsonPath("$.content.length()").value(1))
+			.andExpect(jsonPath("$.content[0].uuid").value(uuid.toString()))
+			.andExpect(jsonPath("$.content[0].email").value("alice@traceflow.com"))
+			.andExpect(jsonPath("$.content[0].firstName").value("Alice"))
+			.andExpect(jsonPath("$.content[0].lastName").value("Silva"))
+			.andExpect(jsonPath("$.content[0].status").value("ACTIVE"))
+			.andExpect(jsonPath("$.content[0].createdAt").value(now.toString()))
+			.andExpect(jsonPath("$.content[0].updatedAt").value(now.toString()))
+			.andExpect(jsonPath("$.content[0].password").doesNotExist())
+			.andExpect(jsonPath("$.content[0].id").doesNotExist())
+			.andExpect(jsonPath("$.totalElements").value(1));
 
-		verify(userService).index();
+		verify(userService).index(null, null, null, null, null);
 	}
 
 	@Test

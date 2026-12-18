@@ -1,11 +1,18 @@
 package com.traceflow.traceflow.service;
 
+import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.traceflow.traceflow.dto.PageResponse;
 import com.traceflow.traceflow.dto.monitoringevent.MonitoringEventRequest;
 import com.traceflow.traceflow.dto.monitoringevent.MonitoringEventResponse;
 import com.traceflow.traceflow.dto.visitordevice.VisitorDeviceRequest;
@@ -16,6 +23,9 @@ import com.traceflow.traceflow.mapper.MonitoringEventMapper;
 import com.traceflow.traceflow.repository.MonitoringEventRepository;
 import com.traceflow.traceflow.repository.VisitorDeviceRepository;
 import com.traceflow.traceflow.service.validations.MonitoringEventValidation;
+import com.traceflow.traceflow.service.validations.PaginationUtils;
+
+import jakarta.persistence.criteria.Predicate;
 
 import lombok.RequiredArgsConstructor;
 
@@ -25,6 +35,8 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 public class MonitoringEventService {
+
+	private static final Set<String> ALLOWED_SORT_FIELDS = Set.of("createdAt", "occurredAt", "eventType");
 
 	private final MonitoringEventRepository monitoringEventRepository;
 	private final MonitoringEventValidation monitoringEventValidation;
@@ -41,6 +53,81 @@ public class MonitoringEventService {
 			.stream()
 			.map(monitoringEventMapper::toResponse)
 			.toList();
+	}
+
+	/**
+	 * Lista eventos de monitoramento de forma paginada e filtrada.
+	 */
+	@Transactional(readOnly = true)
+	public PageResponse<MonitoringEventResponse> index(
+		Integer page,
+		Integer size,
+		String sort,
+		String eventType,
+		UUID visitorDeviceId,
+		String sessionId,
+		Instant startDate,
+		Instant endDate
+	) {
+		PaginationUtils.validateDateRange(startDate, endDate, InvalidMonitoringEventDataException::new);
+
+		Pageable pageable = PaginationUtils.buildPageable(
+			page,
+			size,
+			sort,
+			ALLOWED_SORT_FIELDS,
+			"createdAt",
+			InvalidMonitoringEventDataException::new
+		);
+
+		Specification<MonitoringEvent> specification = buildFilterSpecification(
+			eventType,
+			visitorDeviceId,
+			sessionId,
+			startDate,
+			endDate
+		);
+
+		Page<MonitoringEventResponse> resultPage = monitoringEventRepository.findAll(specification, pageable)
+			.map(monitoringEventMapper::toResponse);
+
+		return PageResponse.from(resultPage);
+	}
+
+	private Specification<MonitoringEvent> buildFilterSpecification(
+		String eventType,
+		UUID visitorDeviceId,
+		String sessionId,
+		Instant startDate,
+		Instant endDate
+	) {
+		return (root, query, cb) -> {
+			List<Predicate> predicates = new ArrayList<>();
+			String normalizedEventType = normalizeText(eventType);
+			String normalizedSessionId = normalizeText(sessionId);
+
+			if (normalizedEventType != null) {
+				predicates.add(cb.equal(root.get("eventType"), normalizedEventType));
+			}
+
+			if (visitorDeviceId != null) {
+				predicates.add(cb.equal(root.get("visitorDeviceId"), visitorDeviceId));
+			}
+
+			if (normalizedSessionId != null) {
+				predicates.add(cb.equal(root.get("sessionId"), normalizedSessionId));
+			}
+
+			if (startDate != null) {
+				predicates.add(cb.greaterThanOrEqualTo(root.get("createdAt"), startDate));
+			}
+
+			if (endDate != null) {
+				predicates.add(cb.lessThanOrEqualTo(root.get("createdAt"), endDate));
+			}
+
+			return cb.and(predicates.toArray(new Predicate[0]));
+		};
 	}
 
 	/**

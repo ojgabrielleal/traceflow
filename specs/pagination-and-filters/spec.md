@@ -45,8 +45,8 @@ Atualmente, `GET /api/monitoring-events` e `GET /api/users` chamam `findAll()` d
 
 ## Critérios de aceite
 
-- [ ] `GET /api/monitoring-events` retorna resposta paginada (`PageResponse<MonitoringEventResponse>`) com suporte a filtros por `eventType`, `visitorDeviceId`, `sessionId`, `startDate` e `endDate`.
-- [ ] `GET /api/users` retorna resposta paginada (`PageResponse<UserResponse>`) com suporte a filtros por `status` e `search`.
-- [ ] Parâmetros de paginação/filtro inválidos retornam `400 Bad Request` com `ErrorResponse`.
-- [ ] Documentação OpenAPI/Swagger atualizada para ambos os endpoints.
-- [ ] Testes automatizados atualizados e passando sem regressões.
+- [x] `GET /api/monitoring-events` retorna resposta paginada (`PageResponse<MonitoringEventResponse>`) com suporte a filtros por `eventType`, `visitorDeviceId`, `sessionId`, `startDate` e `endDate`.
+- [x] `GET /api/users` retorna resposta paginada (`PageResponse<UserResponse>`) com suporte a filtros por `status` e `search`.
+- [x] Parâmetros de paginação/filtro inválidos retornam `400 Bad Request` com `ErrorResponse`.
+- [x] Documentação OpenAPI/Swagger atualizada para ambos os endpoints.
+- [x] Testes automatizados atualizados e passando sem regressões.

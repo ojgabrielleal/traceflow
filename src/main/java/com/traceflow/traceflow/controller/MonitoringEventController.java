@@ -1,6 +1,7 @@
 package com.traceflow.traceflow.controller;
 
-import java.util.List;
+import java.time.Instant;
+import java.util.UUID;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -9,9 +10,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.traceflow.traceflow.dto.ErrorResponse;
+import com.traceflow.traceflow.dto.PageResponse;
 import com.traceflow.traceflow.dto.monitoringevent.MonitoringEventRequest;
 import com.traceflow.traceflow.dto.monitoringevent.MonitoringEventResponse;
 import com.traceflow.traceflow.service.ClientIpExtractor;
@@ -42,23 +45,38 @@ public class MonitoringEventController {
 	private final MonitoringEventService monitoringEvents;
 
 	/**
-	 * Lista eventos de monitoramento registrados.
+	 * Lista eventos de monitoramento registrados de forma paginada e filtrada.
 	 */
 	@GetMapping
 	@Operation(
 		summary = "Listar eventos de monitoramento",
-		description = "Retorna a lista de eventos de monitoramento registrados no TraceFlow."
+		description = "Retorna os eventos de monitoramento registrados de forma paginada com suporte a filtros opcionais."
 	)
-	@ApiResponse(
-		responseCode = "200",
-		description = "Lista de eventos retornada com sucesso",
-		content = @Content(
-			mediaType = "application/json",
-			array = @ArraySchema(schema = @Schema(implementation = MonitoringEventResponse.class))
+	@ApiResponses({
+		@ApiResponse(
+			responseCode = "200",
+			description = "Página de eventos retornada com sucesso",
+			content = @Content(mediaType = "application/json", schema = @Schema(implementation = PageResponse.class))
+		),
+		@ApiResponse(
+			responseCode = "400",
+			description = "Parâmetros de paginação ou filtro inválidos",
+			content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
 		)
-	)
-	public ResponseEntity<List<MonitoringEventResponse>> index() {
-		return ResponseEntity.ok(monitoringEvents.index());
+	})
+	public ResponseEntity<PageResponse<MonitoringEventResponse>> index(
+		@RequestParam(required = false) Integer page,
+		@RequestParam(required = false) Integer size,
+		@RequestParam(required = false) String sort,
+		@RequestParam(required = false) String eventType,
+		@RequestParam(required = false) UUID visitorDeviceId,
+		@RequestParam(required = false) String sessionId,
+		@RequestParam(required = false) Instant startDate,
+		@RequestParam(required = false) Instant endDate
+	) {
+		return ResponseEntity.ok(
+			monitoringEvents.index(page, size, sort, eventType, visitorDeviceId, sessionId, startDate, endDate)
+		);
 	}
 
 	/**

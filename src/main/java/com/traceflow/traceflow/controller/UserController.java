@@ -1,6 +1,5 @@
 package com.traceflow.traceflow.controller;
 
-import java.util.List;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
@@ -12,11 +11,14 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.traceflow.traceflow.dto.ErrorResponse;
+import com.traceflow.traceflow.dto.PageResponse;
 import com.traceflow.traceflow.dto.user.UserRequest;
 import com.traceflow.traceflow.dto.user.UserResponse;
+import com.traceflow.traceflow.entity.UserStatus;
 import com.traceflow.traceflow.service.UserService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -41,23 +43,33 @@ public class UserController {
 	private final UserService users;
 
 	/**
-	 * Lista usuários cadastrados.
+	 * Lista usuários cadastrados de forma paginada e filtrada.
 	 */
 	@GetMapping
 	@Operation(
 		summary = "Listar usuários",
-		description = "Retorna a lista de usuários cadastrados no TraceFlow."
+		description = "Retorna os usuários cadastrados no TraceFlow de forma paginada com suporte a filtros opcionais."
 	)
-	@ApiResponse(
-		responseCode = "200",
-		description = "Lista de usuários retornada com sucesso",
-		content = @Content(
-			mediaType = "application/json",
-			array = @ArraySchema(schema = @Schema(implementation = UserResponse.class))
+	@ApiResponses({
+		@ApiResponse(
+			responseCode = "200",
+			description = "Página de usuários retornada com sucesso",
+			content = @Content(mediaType = "application/json", schema = @Schema(implementation = PageResponse.class))
+		),
+		@ApiResponse(
+			responseCode = "400",
+			description = "Parâmetros de paginação ou filtro inválidos",
+			content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))
 		)
-	)
-	public ResponseEntity<List<UserResponse>> index() {
-		return ResponseEntity.ok(users.index());
+	})
+	public ResponseEntity<PageResponse<UserResponse>> index(
+		@RequestParam(required = false) Integer page,
+		@RequestParam(required = false) Integer size,
+		@RequestParam(required = false) String sort,
+		@RequestParam(required = false) UserStatus status,
+		@RequestParam(required = false) String search
+	) {
+		return ResponseEntity.ok(users.index(page, size, sort, status, search));
 	}
 
 	/**

@@ -23,6 +23,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.traceflow.traceflow.dto.PageResponse;
 import com.traceflow.traceflow.dto.monitoringevent.MonitoringEventRequest;
 import com.traceflow.traceflow.dto.monitoringevent.MonitoringEventResponse;
 import com.traceflow.traceflow.exception.InvalidMonitoringEventDataException;
@@ -57,17 +58,28 @@ class MonitoringEventControllerTest {
 			now
 		);
 
-		when(monitoringEventService.index())
-			.thenReturn(List.of(response));
+		PageResponse<MonitoringEventResponse> pageResponse = new PageResponse<>(
+			List.of(response),
+			0,
+			20,
+			1,
+			1,
+			true,
+			true
+		);
+
+		when(monitoringEventService.index(null, null, null, null, null, null, null, null))
+			.thenReturn(pageResponse);
 
 		mockMvc.perform(get("/api/monitoring-events"))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.length()").value(1))
-			.andExpect(jsonPath("$[0].uuid").value(eventUuid.toString()))
-			.andExpect(jsonPath("$[0].visitorDeviceId").value(visitorDeviceId.toString()))
-			.andExpect(jsonPath("$[0].eventType").value("page_view"));
+			.andExpect(jsonPath("$.content.length()").value(1))
+			.andExpect(jsonPath("$.content[0].uuid").value(eventUuid.toString()))
+			.andExpect(jsonPath("$.content[0].visitorDeviceId").value(visitorDeviceId.toString()))
+			.andExpect(jsonPath("$.content[0].eventType").value("page_view"))
+			.andExpect(jsonPath("$.totalElements").value(1));
 
-		verify(monitoringEventService).index();
+		verify(monitoringEventService).index(null, null, null, null, null, null, null, null);
 	}
 
 	@Test
