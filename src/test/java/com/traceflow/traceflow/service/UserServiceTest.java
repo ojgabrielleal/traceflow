@@ -29,6 +29,7 @@ import com.traceflow.traceflow.entity.UserStatus;
 import com.traceflow.traceflow.exception.DuplicateEmailException;
 import com.traceflow.traceflow.exception.InvalidUserDataException;
 import com.traceflow.traceflow.exception.UserNotFoundException;
+import com.traceflow.traceflow.factory.UserFactory;
 import com.traceflow.traceflow.mapper.UserMapper;
 import com.traceflow.traceflow.repository.UserRepository;
 import com.traceflow.traceflow.service.validations.UserValidation;
@@ -105,7 +106,7 @@ class UserServiceTest {
 
 	@Test
 	void storeShouldPersistUserWithDefaultActiveStatusAndReturnResponse() {
-		UserRequest request = new UserRequest(
+		UserRequest request = UserFactory.userRequest(
 			"carla@traceflow.com",
 			"strong-pass",
 			"Carla",
@@ -159,7 +160,7 @@ class UserServiceTest {
 
 	@Test
 	void storeShouldThrowDuplicateEmailExceptionWhenEmailAlreadyExists() {
-		UserRequest request = new UserRequest(
+		UserRequest request = UserFactory.userRequest(
 			"dup@traceflow.com",
 			"strong-pass",
 			"Diego",
@@ -232,7 +233,7 @@ class UserServiceTest {
 			.updatedAt(createdAt)
 			.build();
 
-		UserRequest request = new UserRequest(
+		UserRequest request = UserFactory.userRequest(
 			"new@traceflow.com",
 			null,
 			"New",
@@ -277,7 +278,7 @@ class UserServiceTest {
 			.status(UserStatus.ACTIVE)
 			.build();
 
-		UserRequest request = new UserRequest(
+		UserRequest request = UserFactory.userRequest(
 			"same@traceflow.com",
 			null,
 			"Updated",
@@ -304,7 +305,7 @@ class UserServiceTest {
 	@Test
 	void updateShouldThrowUserNotFoundExceptionWhenUuidDoesNotExist() {
 		UUID missingUuid = UUID.randomUUID();
-		UserRequest request = new UserRequest(
+		UserRequest request = UserFactory.userRequest(
 			"user@traceflow.com",
 			null,
 			"User",
@@ -346,7 +347,7 @@ class UserServiceTest {
 			.status(UserStatus.ACTIVE)
 			.build();
 
-		UserRequest request = new UserRequest(
+		UserRequest request = UserFactory.userRequest(
 			"taken@traceflow.com",
 			null,
 			"Target",

@@ -6,6 +6,7 @@
 traceflow/
 ├── .agents/                    # skills do agente (new-spec, run-spec, new-migration)
 ├── docs/                       # padrões de código, estrutura e schema DBML
+├── frontend/                   # interface web em React, TypeScript, Vite, TanStack, shadcn/ui e Chart.js
 ├── sdk/                        # SDK JavaScript de monitoramento e envio de eventos
 ├── specs/                      # template e specs numeradas
 └── src/
@@ -23,6 +24,7 @@ traceflow/
     │       ├── application.properties
     │       └── db/migration/   # migrations Flyway (V{N}__descricao.sql)
     └── test/java/com/traceflow/traceflow/
+        └── factory/            # factories estáticas para dados de teste por domínio
 ```
 
 ## Camadas

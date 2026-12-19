@@ -11,6 +11,7 @@ import com.traceflow.traceflow.dto.user.ChangePasswordRequest;
 import com.traceflow.traceflow.dto.user.UserRequest;
 import com.traceflow.traceflow.entity.UserStatus;
 import com.traceflow.traceflow.exception.InvalidUserDataException;
+import com.traceflow.traceflow.factory.UserFactory;
 
 class UserValidationTest {
 
@@ -18,13 +19,7 @@ class UserValidationTest {
 
 	@Test
 	void validateCreateRequestShouldPassWhenAllFieldsAreValid() {
-		UserRequest request = new UserRequest(
-			"alice@traceflow.com",
-			"strong-pass",
-			"Alice",
-			"Silva",
-			null
-		);
+		UserRequest request = UserFactory.userRequest();
 
 		assertThatCode(() -> userValidation.validateCreateRequest(request))
 			.doesNotThrowAnyException();
@@ -83,7 +78,7 @@ class UserValidationTest {
 	@Test
 	void validateUpdateRequestShouldPassWhenAllFieldsAreValid() {
 		UUID uuid = UUID.randomUUID();
-		UserRequest request = new UserRequest(
+		UserRequest request = UserFactory.userRequest(
 			"alice@traceflow.com",
 			null,
 			"Alice",

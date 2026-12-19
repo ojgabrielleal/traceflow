@@ -28,6 +28,8 @@ import com.traceflow.traceflow.dto.visitordevice.VisitorDeviceRequest;
 import com.traceflow.traceflow.entity.MonitoringEvent;
 import com.traceflow.traceflow.entity.VisitorDevice;
 import com.traceflow.traceflow.exception.InvalidMonitoringEventDataException;
+import com.traceflow.traceflow.factory.MonitoringEventFactory;
+import com.traceflow.traceflow.factory.VisitorDeviceFactory;
 import com.traceflow.traceflow.mapper.MonitoringEventMapper;
 import com.traceflow.traceflow.repository.MonitoringEventRepository;
 import com.traceflow.traceflow.repository.VisitorDeviceRepository;
@@ -176,33 +178,12 @@ class MonitoringEventServiceTest {
 	@Test
 	void storeShouldRegisterVisitorDeviceAutomaticallyWhenVisitorDevicePayloadIsProvided() {
 		UUID generatedVisitorUuid = UUID.randomUUID();
-		VisitorDeviceRequest visitorDeviceRequest = new VisitorDeviceRequest(
-			"new-device-token",
-			"fp-hash",
-			null,
-			"Mozilla/5.0",
-			"pt-BR",
-			"America/Sao_Paulo",
-			"1920x1080",
-			"127.0.0.1",
-			Map.of("country", "BR")
-		);
+		VisitorDeviceRequest visitorDeviceRequest = VisitorDeviceFactory.visitorDeviceRequest("new-device-token", null);
 		VisitorDevice registeredDevice = VisitorDevice.builder()
 			.uuid(generatedVisitorUuid)
 			.deviceToken("new-device-token")
 			.build();
-		MonitoringEventRequest request = new MonitoringEventRequest(
-			null,
-			visitorDeviceRequest,
-			"session-456",
-			"click",
-			"https://traceflow.dev/pricing",
-			null,
-			"127.0.0.1",
-			null,
-			null,
-			Instant.parse("2026-12-07T12:05:00Z")
-		);
+		MonitoringEventRequest request = MonitoringEventFactory.monitoringEventRequest(visitorDeviceRequest);
 
 		when(visitorDeviceService.registerOrUpdate(visitorDeviceRequest))
 			.thenReturn(registeredDevice);
@@ -212,7 +193,7 @@ class MonitoringEventServiceTest {
 		MonitoringEventResponse saved = monitoringEventService.store(request);
 
 		assertEquals(generatedVisitorUuid, saved.visitorDeviceId());
-		assertEquals("click", saved.eventType());
+		assertEquals(MonitoringEventFactory.DEFAULT_EVENT_TYPE, saved.eventType());
 		verify(visitorDeviceService).registerOrUpdate(visitorDeviceRequest);
 		verifyNoInteractions(visitorDeviceRepository);
 		verify(monitoringEventRepository).save(any(MonitoringEvent.class));

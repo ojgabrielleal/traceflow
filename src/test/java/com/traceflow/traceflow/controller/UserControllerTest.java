@@ -31,6 +31,7 @@ import com.traceflow.traceflow.entity.UserStatus;
 import com.traceflow.traceflow.exception.DuplicateEmailException;
 import com.traceflow.traceflow.exception.InvalidUserDataException;
 import com.traceflow.traceflow.exception.UserNotFoundException;
+import com.traceflow.traceflow.factory.UserFactory;
 import com.traceflow.traceflow.service.UserService;
 
 @WebMvcTest(UserController.class)
@@ -46,14 +47,12 @@ class UserControllerTest {
 	void indexShouldDelegateToServiceAndReturnUsersWithoutSensitiveFields() throws Exception {
 		UUID uuid = UUID.randomUUID();
 		Instant now = Instant.parse("2026-11-27T22:00:00Z");
-		UserResponse user = new UserResponse(
+		UserResponse user = UserFactory.userResponse(
 			uuid,
 			"alice@traceflow.com",
 			"Alice",
 			"Silva",
-			UserStatus.ACTIVE,
-			now,
-			now
+			UserStatus.ACTIVE
 		);
 
 		PageResponse<UserResponse> pageResponse = new PageResponse<>(
@@ -77,8 +76,8 @@ class UserControllerTest {
 			.andExpect(jsonPath("$.content[0].firstName").value("Alice"))
 			.andExpect(jsonPath("$.content[0].lastName").value("Silva"))
 			.andExpect(jsonPath("$.content[0].status").value("ACTIVE"))
-			.andExpect(jsonPath("$.content[0].createdAt").value(now.toString()))
-			.andExpect(jsonPath("$.content[0].updatedAt").value(now.toString()))
+			.andExpect(jsonPath("$.content[0].createdAt").value(UserFactory.DEFAULT_CREATED_AT.toString()))
+			.andExpect(jsonPath("$.content[0].updatedAt").value(UserFactory.DEFAULT_UPDATED_AT.toString()))
 			.andExpect(jsonPath("$.content[0].password").doesNotExist())
 			.andExpect(jsonPath("$.content[0].id").doesNotExist())
 			.andExpect(jsonPath("$.totalElements").value(1));
@@ -90,14 +89,12 @@ class UserControllerTest {
 	void storeShouldDelegateToServiceAndReturnCreatedUser() throws Exception {
 		UUID uuid = UUID.randomUUID();
 		Instant now = Instant.parse("2026-11-27T22:00:00Z");
-		UserResponse response = new UserResponse(
+		UserResponse response = UserFactory.userResponse(
 			uuid,
 			"carla@traceflow.com",
 			"Carla",
 			"Mendes",
-			UserStatus.ACTIVE,
-			now,
-			now
+			UserStatus.ACTIVE
 		);
 
 		when(userService.store(any(UserRequest.class)))
@@ -195,14 +192,12 @@ class UserControllerTest {
 		UUID uuid = UUID.randomUUID();
 		Instant createdAt = Instant.parse("2026-11-27T21:00:00Z");
 		Instant updatedAt = Instant.parse("2026-11-27T22:00:00Z");
-		UserResponse response = new UserResponse(
+		UserResponse response = UserFactory.userResponse(
 			uuid,
 			"updated@traceflow.com",
 			"Updated",
 			"User",
-			UserStatus.INACTIVE,
-			createdAt,
-			updatedAt
+			UserStatus.INACTIVE
 		);
 
 		when(userService.update(eq(uuid), any(UserRequest.class)))

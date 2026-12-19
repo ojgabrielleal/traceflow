@@ -13,6 +13,7 @@ import com.traceflow.traceflow.dto.user.UserResponse;
 import com.traceflow.traceflow.entity.User;
 import com.traceflow.traceflow.entity.UserStatus;
 import com.traceflow.traceflow.exception.InvalidUserDataException;
+import com.traceflow.traceflow.factory.UserFactory;
 
 class UserMapperTest {
 
@@ -20,7 +21,7 @@ class UserMapperTest {
 
 	@Test
 	void toEntityShouldCreateNewUserWithActiveStatus() {
-		UserRequest request = new UserRequest(
+		UserRequest request = UserFactory.userRequest(
 			"alice@traceflow.com",
 			"strong-pass",
 			"Alice",
@@ -56,7 +57,7 @@ class UserMapperTest {
 			.updatedAt(updatedAt)
 			.build();
 
-		UserRequest request = new UserRequest(
+		UserRequest request = UserFactory.userRequest(
 			"new@traceflow.com",
 			"ignored-password",
 			"New",
@@ -117,7 +118,7 @@ class UserMapperTest {
 	@Test
 	void toEntityWithExistingUserShouldThrowInvalidUserDataExceptionWhenRequestOrExistingIsNull() {
 		User existing = new User();
-		UserRequest request = new UserRequest("a@b.com", "pass", "A", "B", UserStatus.ACTIVE);
+		UserRequest request = UserFactory.userRequest();
 
 		assertThatThrownBy(() -> userMapper.toEntity(null, existing))
 			.isInstanceOf(InvalidUserDataException.class);

@@ -23,6 +23,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.traceflow.traceflow.dto.visitordevice.VisitorDeviceRequest;
 import com.traceflow.traceflow.entity.VisitorDevice;
 import com.traceflow.traceflow.exception.InvalidVisitorDeviceDataException;
+import com.traceflow.traceflow.factory.VisitorDeviceFactory;
 import com.traceflow.traceflow.mapper.VisitorDeviceMapper;
 import com.traceflow.traceflow.repository.VisitorDeviceRepository;
 import com.traceflow.traceflow.service.validations.VisitorDeviceValidation;
@@ -47,17 +48,7 @@ class VisitorDeviceServiceTest {
 		String deviceToken = "dev-token-123";
 		UUID userId = UUID.randomUUID();
 		Map<String, Object> location = Map.of("country", "BR", "city", "Sao Paulo");
-		VisitorDeviceRequest request = new VisitorDeviceRequest(
-			deviceToken,
-			"fp-hash-abc",
-			userId,
-			"Mozilla/5.0",
-			"pt-BR",
-			"America/Sao_Paulo",
-			"1920x1080",
-			"127.0.0.1",
-			location
-		);
+		VisitorDeviceRequest request = VisitorDeviceFactory.visitorDeviceRequest(deviceToken, userId);
 
 		when(visitorDeviceRepository.findByDeviceToken(deviceToken))
 				.thenReturn(Optional.empty());
@@ -67,11 +58,11 @@ class VisitorDeviceServiceTest {
 		VisitorDevice saved = visitorDeviceService.registerOrUpdate(request);
 
 		assertEquals(deviceToken, saved.getDeviceToken());
-		assertEquals("fp-hash-abc", saved.getFingerprintHash());
+		assertEquals(VisitorDeviceFactory.DEFAULT_FINGERPRINT_HASH, saved.getFingerprintHash());
 		assertEquals(userId, saved.getUserId());
 		assertEquals("pt-BR", saved.getLanguage());
-		assertEquals("127.0.0.1", saved.getLastIp());
-		assertEquals(location, saved.getLastLocation());
+		assertEquals(VisitorDeviceFactory.DEFAULT_LAST_IP, saved.getLastIp());
+		assertEquals(VisitorDeviceFactory.DEFAULT_LAST_LOCATION, saved.getLastLocation());
 		assertNotNull(saved.getFirstSeenAt());
 		assertNotNull(saved.getLastSeenAt());
 		verify(visitorDeviceRepository).save(any(VisitorDevice.class));

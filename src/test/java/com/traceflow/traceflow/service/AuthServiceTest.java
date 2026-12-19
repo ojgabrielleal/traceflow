@@ -26,6 +26,7 @@ import com.traceflow.traceflow.entity.User;
 import com.traceflow.traceflow.entity.UserStatus;
 import com.traceflow.traceflow.exception.InvalidAuthDataException;
 import com.traceflow.traceflow.exception.InvalidCredentialsException;
+import com.traceflow.traceflow.factory.AuthFactory;
 import com.traceflow.traceflow.repository.UserRepository;
 import com.traceflow.traceflow.service.interfaces.RefreshTokenRevocationService;
 
@@ -103,7 +104,7 @@ class AuthServiceTest {
 
 	@Test
 	void login_shouldReturnTokensWhenCredentialsAreValid() {
-		LoginRequest request = new LoginRequest("maria@traceflow.com", "SenhaForte@123");
+		LoginRequest request = AuthFactory.loginRequest("maria@traceflow.com", "SenhaForte@123");
 
 		AuthTokenResponse response = authService.login(request);
 
@@ -114,7 +115,7 @@ class AuthServiceTest {
 
 	@Test
 	void login_shouldThrowInvalidCredentialsWhenPasswordIsWrong() {
-		LoginRequest request = new LoginRequest("maria@traceflow.com", "SenhaErrada");
+		LoginRequest request = AuthFactory.loginRequest("maria@traceflow.com", "SenhaErrada");
 
 		assertThatThrownBy(() -> authService.login(request))
 			.isInstanceOf(InvalidCredentialsException.class);
@@ -122,23 +123,23 @@ class AuthServiceTest {
 
 	@Test
 	void login_shouldThrowInvalidCredentialsWhenUserDoesNotExistOrIsInactive() {
-		assertThatThrownBy(() -> authService.login(new LoginRequest("naoexiste@traceflow.com", "SenhaForte@123")))
+		assertThatThrownBy(() -> authService.login(AuthFactory.loginRequest("naoexiste@traceflow.com", "SenhaForte@123")))
 			.isInstanceOf(InvalidCredentialsException.class);
-		assertThatThrownBy(() -> authService.login(new LoginRequest("inativo@traceflow.com", "SenhaForte@123")))
+		assertThatThrownBy(() -> authService.login(AuthFactory.loginRequest("inativo@traceflow.com", "SenhaForte@123")))
 			.isInstanceOf(InvalidCredentialsException.class);
 	}
 
 	@Test
 	void login_shouldThrowInvalidAuthDataWhenPayloadIsIncomplete() {
-		assertThatThrownBy(() -> authService.login(new LoginRequest("", "SenhaForte@123")))
+		assertThatThrownBy(() -> authService.login(AuthFactory.loginRequest("", "SenhaForte@123")))
 			.isInstanceOf(InvalidAuthDataException.class);
-		assertThatThrownBy(() -> authService.login(new LoginRequest("maria@traceflow.com", "  ")))
+		assertThatThrownBy(() -> authService.login(AuthFactory.loginRequest("maria@traceflow.com", "  ")))
 			.isInstanceOf(InvalidAuthDataException.class);
 	}
 
 	@Test
 	void renew_shouldReturnNewAccessTokenWhenRefreshTokenIsValid() {
-		AuthTokenResponse loginResponse = authService.login(new LoginRequest("maria@traceflow.com", "SenhaForte@123"));
+		AuthTokenResponse loginResponse = authService.login(AuthFactory.loginRequest("maria@traceflow.com", "SenhaForte@123"));
 
 		AuthTokenResponse renewResponse = authService.renew(new RenewTokenRequest(loginResponse.refreshToken()));
 
@@ -149,7 +150,7 @@ class AuthServiceTest {
 
 	@Test
 	void renew_shouldThrowInvalidCredentialsWhenRefreshTokenIsInvalidOrAccessToken() {
-		AuthTokenResponse loginResponse = authService.login(new LoginRequest("maria@traceflow.com", "SenhaForte@123"));
+		AuthTokenResponse loginResponse = authService.login(AuthFactory.loginRequest("maria@traceflow.com", "SenhaForte@123"));
 
 		assertThatThrownBy(() -> authService.renew(new RenewTokenRequest("invalid.token")))
 			.isInstanceOf(InvalidCredentialsException.class)
@@ -160,7 +161,7 @@ class AuthServiceTest {
 
 	@Test
 	void logout_shouldRevokeRefreshTokenAndBlockSubsequentRenew() {
-		AuthTokenResponse loginResponse = authService.login(new LoginRequest("maria@traceflow.com", "SenhaForte@123"));
+		AuthTokenResponse loginResponse = authService.login(AuthFactory.loginRequest("maria@traceflow.com", "SenhaForte@123"));
 
 		authService.logout(new LogoutRequest(loginResponse.refreshToken()));
 

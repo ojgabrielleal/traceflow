@@ -28,6 +28,7 @@ import com.traceflow.traceflow.dto.monitoringevent.MonitoringEventRequest;
 import com.traceflow.traceflow.dto.monitoringevent.MonitoringEventResponse;
 import com.traceflow.traceflow.exception.InvalidMonitoringEventDataException;
 import com.traceflow.traceflow.exception.InvalidVisitorDeviceDataException;
+import com.traceflow.traceflow.factory.MonitoringEventFactory;
 import com.traceflow.traceflow.service.MonitoringEventService;
 
 @WebMvcTest(MonitoringEventController.class)
@@ -44,18 +45,10 @@ class MonitoringEventControllerTest {
 		UUID eventUuid = UUID.randomUUID();
 		UUID visitorDeviceId = UUID.randomUUID();
 		Instant now = Instant.parse("2026-12-12T20:00:00Z");
-		MonitoringEventResponse response = new MonitoringEventResponse(
+		MonitoringEventResponse response = MonitoringEventFactory.monitoringEventResponse(
 			eventUuid,
 			visitorDeviceId,
-			"sess-123",
-			"page_view",
-			"https://app.traceflow.com/dashboard",
-			"https://google.com",
-			"192.168.0.10",
-			Map.of("country", "BR"),
-			Map.of("method", "GET"),
-			now,
-			now
+			"page_view"
 		);
 
 		PageResponse<MonitoringEventResponse> pageResponse = new PageResponse<>(
@@ -87,18 +80,10 @@ class MonitoringEventControllerTest {
 		UUID eventUuid = UUID.randomUUID();
 		UUID visitorDeviceId = UUID.randomUUID();
 		Instant now = Instant.parse("2026-12-12T20:00:00Z");
-		MonitoringEventResponse response = new MonitoringEventResponse(
+		MonitoringEventResponse response = MonitoringEventFactory.monitoringEventResponse(
 			eventUuid,
 			visitorDeviceId,
-			"sess-123",
-			"page_view",
-			"https://app.traceflow.com/dashboard",
-			null,
-			"192.168.0.10",
-			null,
-			null,
-			now,
-			now
+			"page_view"
 		);
 
 		when(monitoringEventService.store(any(MonitoringEventRequest.class), eq("203.0.113.10"), eq("TraceFlowTestAgent/1.0")))
