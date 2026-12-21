@@ -5,18 +5,13 @@
 <p>
   Plataforma completa de monitoramento de eventos e fluxos com <strong>Spring Boot</strong>, <strong>React</strong>, <strong>PostgreSQL</strong>, <strong>Redis</strong> e <strong>SDK JavaScript</strong>.
 </p>
-
-<br />
-
 <p align="center">
   <img src="https://img.shields.io/badge/JAVA-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white" height="28" />&nbsp;
   <img src="https://img.shields.io/badge/SPRING%20BOOT-4.2.0-6DB33F?style=for-the-badge&logo=springboot&logoColor=white" height="28" />&nbsp;
   <img src="https://img.shields.io/badge/REACT-19-61DAFB?style=for-the-badge&logo=react&logoColor=black" height="28" />&nbsp;
   <img src="https://img.shields.io/badge/TYPESCRIPT-5.7-3178C6?style=for-the-badge&logo=typescript&logoColor=white" height="28" />&nbsp;
   <img src="https://img.shields.io/badge/POSTGRESQL-17-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" height="28" />&nbsp;
-  <img src="https://img.shields.io/badge/REDIS-7-DC382D?style=for-the-badge&logo=redis&logoColor=white" height="28" />
-</p>
-<p align="center">
+  <img src="https://img.shields.io/badge/REDIS-7-DC382D?style=for-the-badge&logo=redis&logoColor=white" height="28" />&nbsp;
   <img src="https://img.shields.io/badge/DOCKER%20COMPOSE-READY-2496ED?style=for-the-badge&logo=docker&logoColor=white" height="28" />
 </p>
 
