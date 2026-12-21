@@ -71,13 +71,12 @@ function DashboardLayout() {
   return (
     <div className="flex min-h-screen bg-background">
       <aside className="hidden w-60 shrink-0 flex-col border-r bg-card md:flex">
-        <div className="flex h-14 items-center gap-2.5 border-b px-5">
+        <div className="flex h-14 items-center border-b px-5">
           <img
-            src="/traceflow-logo.svg"
+            src="/traceflow-wordmark.svg"
             alt="TraceFlow"
-            className="h-7 w-7"
+            className="h-7 w-auto"
           />
-          <span className="text-lg font-bold tracking-tight">TraceFlow</span>
         </div>
 
         <nav className="flex-1 space-y-1 p-3">

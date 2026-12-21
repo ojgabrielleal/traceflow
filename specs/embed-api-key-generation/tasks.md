@@ -6,7 +6,7 @@
 - [x] Criar `ApiKeyController` com endpoints `POST /api/api-keys`, `GET /api/api-keys` e `DELETE /api/api-keys/{uuid}` documentados no Swagger.
 - [x] Atualizar `MonitoringIngestionFilter` para validar `X-API-Key` tanto em `MONITORING_API_KEYS` quanto em chaves ativas no banco.
 - [x] Atualizar `frontend/src/routes/_dashboard.embed.tsx` (e módulo de API em `frontend/src/features/`) para gerar, copiar, listar e revogar API Keys e preencher automaticamente o snippet `<script>`.
-- [ ] Implementar testes unitários para `ApiKeyService` e `MonitoringIngestionFilter`.
+- [x] Implementar testes unitários para `ApiKeyService` e `MonitoringIngestionFilter`.
 - [x] Executar validações de build do backend (`docker compose up -d --build app`) e do frontend (`npm run build`).
 - [x] Revisar os critérios de aceite.
 

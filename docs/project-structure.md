@@ -19,6 +19,7 @@ traceflow/
     │   │   ├── exception/      # exceções de domínio e GlobalExceptionHandler
     │   │   ├── mapper/         # conversão entre entidades e DTOs
     │   │   ├── repository/     # repositórios Spring Data JPA
+    │   │   ├── seed/           # seeders idempotentes de banco por ambiente
     │   │   └── service/        # regras de negócio, interfaces (service/interfaces/), Redis (service/redis/) e validações (service/validations/)
     │   └── resources/
     │       ├── application.properties

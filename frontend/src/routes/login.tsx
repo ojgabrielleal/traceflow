@@ -4,7 +4,7 @@ import { Loader2 } from 'lucide-react'
 import { apiRequest } from '@/lib/api'
 import { isAuthenticated, setStoredSession } from '@/lib/auth'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
@@ -62,14 +62,11 @@ function LoginPage() {
       <Card className="w-full max-w-sm">
         <CardHeader className="space-y-3 text-center">
           <img
-            src="/traceflow-logo.svg"
+            src="/traceflow-wordmark.svg"
             alt="TraceFlow"
-            className="mx-auto h-10 w-10"
+            className="mx-auto h-10 w-auto"
           />
-          <div>
-            <CardTitle className="text-xl">TraceFlow</CardTitle>
-            <CardDescription>Acesse o painel de monitoramento e analytics</CardDescription>
-          </div>
+          <CardDescription>Acesse o painel de monitoramento e analytics</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">

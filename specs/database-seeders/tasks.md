@@ -5,7 +5,7 @@
 - [x] Implementar o seeder idempotente de `users` criando `admin@admin.com` com senha `admin` usando o `PasswordEncoder` do projeto.
 - [x] Implementar o seeder idempotente de `visitor_devices` com dispositivos de exemplo (somente ambiente de desenvolvimento).
 - [x] Implementar o seeder idempotente de `monitoring_events` com eventos de exemplo vinculados aos dispositivos criados (somente ambiente de desenvolvimento).
-- [ ] Atualizar `docs/project-structure.md` caso novos pacotes/arquivos sejam adicionados na estrutura do projeto.
+- [x] Atualizar `docs/project-structure.md` caso novos pacotes/arquivos sejam adicionados na estrutura do projeto.
 - [x] Implementar testes unitários para os seeders (criação inicial, idempotência, hash de senha e comportamento em desenvolvimento vs. não-desenvolvimento).
 - [ ] Executar `./mvnw clean compile` e `./mvnw test`.
 - [ ] Validar manualmente o login com `admin@admin.com` / `admin` e a idempotência ao reiniciar a aplicação com os seeders habilitados.
