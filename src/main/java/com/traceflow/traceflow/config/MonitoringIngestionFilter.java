@@ -15,6 +15,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.traceflow.traceflow.dto.ErrorResponse;
+import com.traceflow.traceflow.service.ApiKeyService;
 import com.traceflow.traceflow.service.ClientIpExtractor;
 import com.traceflow.traceflow.service.interfaces.MonitoringRateLimiterService;
 
@@ -34,14 +35,17 @@ public class MonitoringIngestionFilter extends OncePerRequestFilter {
 	private static final String MONITORING_EVENTS_PATH = "/api/monitoring-events";
 
 	private final ObjectProvider<MonitoringRateLimiterService> rateLimiterProvider;
+	private final ObjectProvider<ApiKeyService> apiKeyServiceProvider;
 	private final ObjectMapper objectMapper;
 	private final Set<String> allowedApiKeys;
 
 	public MonitoringIngestionFilter(
 		ObjectProvider<MonitoringRateLimiterService> rateLimiterProvider,
+		ObjectProvider<ApiKeyService> apiKeyServiceProvider,
 		@Value("${monitoring.ingestion.api-keys:dev-monitoring-api-key}") List<String> configuredApiKeys
 	) {
 		this.rateLimiterProvider = rateLimiterProvider;
+		this.apiKeyServiceProvider = apiKeyServiceProvider;
 		this.objectMapper = new ObjectMapper();
 		this.allowedApiKeys = configuredApiKeys == null
 			? Set.of()
@@ -65,7 +69,7 @@ public class MonitoringIngestionFilter extends OncePerRequestFilter {
 	) throws ServletException, IOException {
 		String apiKey = request.getHeader(API_KEY_HEADER);
 
-		if (apiKey == null || apiKey.isBlank() || !allowedApiKeys.contains(apiKey.trim())) {
+		if (!isAuthorizedApiKey(apiKey)) {
 			writeErrorResponse(response, HttpStatus.UNAUTHORIZED, "API Key ausente ou inválida");
 			return;
 		}
@@ -83,6 +87,22 @@ public class MonitoringIngestionFilter extends OncePerRequestFilter {
 		}
 
 		filterChain.doFilter(request, response);
+	}
+
+	private boolean isAuthorizedApiKey(String apiKey) {
+		if (apiKey == null || apiKey.isBlank()) {
+			return false;
+		}
+
+		String trimmed = apiKey.trim();
+
+		if (allowedApiKeys.contains(trimmed)) {
+			return true;
+		}
+
+		ApiKeyService apiKeyService = apiKeyServiceProvider.getIfAvailable();
+
+		return apiKeyService != null && apiKeyService.isValidActiveKey(trimmed);
 	}
 
 	private void writeErrorResponse(HttpServletResponse response, HttpStatus status, String message) throws IOException {

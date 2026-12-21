@@ -59,3 +59,21 @@ Table monitoring_events {
     (created_at) [name: 'idx_monitoring_events_created_at']
   }
 }
+
+Table api_keys {
+  id bigint [pk, increment]
+  uuid uuid [not null, unique, default: `gen_random_uuid()`]
+  name varchar(100) [not null]
+  key_prefix varchar(20) [not null]
+  key_hash varchar(64) [not null, unique]
+  user_id uuid [ref: > users.uuid]
+  active boolean [not null, default: true]
+  created_at timestamptz [not null, default: `NOW()`]
+  revoked_at timestamptz
+
+  indexes {
+    (key_hash) [unique, name: 'uq_api_keys_key_hash']
+    (user_id) [name: 'idx_api_keys_user_id']
+    (active) [name: 'idx_api_keys_active']
+  }
+}

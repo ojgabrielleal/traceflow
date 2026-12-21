@@ -13,6 +13,7 @@ import org.springframework.mock.web.MockFilterChain;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
+import com.traceflow.traceflow.service.ApiKeyService;
 import com.traceflow.traceflow.service.interfaces.MonitoringRateLimiterService;
 
 class MonitoringIngestionFilterTest {
@@ -99,7 +100,8 @@ class MonitoringIngestionFilterTest {
 		StaticListableBeanFactory beanFactory = new StaticListableBeanFactory();
 		beanFactory.addBean("monitoringRateLimiterService", rateLimiter);
 		ObjectProvider<MonitoringRateLimiterService> provider = beanFactory.getBeanProvider(MonitoringRateLimiterService.class);
+		ObjectProvider<ApiKeyService> apiKeyProvider = beanFactory.getBeanProvider(ApiKeyService.class);
 
-		return new MonitoringIngestionFilter(provider, apiKeys);
+		return new MonitoringIngestionFilter(provider, apiKeyProvider, apiKeys);
 	}
 }
