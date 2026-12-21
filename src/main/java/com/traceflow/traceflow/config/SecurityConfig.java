@@ -59,6 +59,7 @@ public class SecurityConfig {
 					"/api/auth/reset-password"
 				).permitAll()
 				.requestMatchers(HttpMethod.POST, "/api/monitoring-events").permitAll()
+				.requestMatchers(HttpMethod.GET, "/api/monitored-actions/sdk").permitAll()
 				.anyRequest().authenticated()
 			)
 			.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as DashboardRouteImport } from './routes/_dashboard'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as DashboardIndexRouteImport } from './routes/_dashboard.index'
+import { Route as DashboardActionsRouteImport } from './routes/_dashboard.actions'
 import { Route as DashboardEmbedRouteImport } from './routes/_dashboard.embed'
 import { Route as DashboardEventsRouteImport } from './routes/_dashboard.events'
 import { Route as DashboardUsersRouteImport } from './routes/_dashboard.users'
@@ -29,6 +30,11 @@ const LoginRoute = LoginRouteImport.update({
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardActionsRoute = DashboardActionsRouteImport.update({
+  id: '/actions',
+  path: '/actions',
   getParentRoute: () => DashboardRoute,
 } as any)
 const DashboardEmbedRoute = DashboardEmbedRouteImport.update({
@@ -55,6 +61,7 @@ const DashboardVisitorsRoute = DashboardVisitorsRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof DashboardIndexRoute
   '/login': typeof LoginRoute
+  '/actions': typeof DashboardActionsRoute
   '/embed': typeof DashboardEmbedRoute
   '/events': typeof DashboardEventsRoute
   '/users': typeof DashboardUsersRoute
@@ -62,6 +69,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
+  '/actions': typeof DashboardActionsRoute
   '/embed': typeof DashboardEmbedRoute
   '/events': typeof DashboardEventsRoute
   '/users': typeof DashboardUsersRoute
@@ -72,6 +80,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_dashboard': typeof DashboardRouteWithChildren
   '/login': typeof LoginRoute
+  '/_dashboard/actions': typeof DashboardActionsRoute
   '/_dashboard/embed': typeof DashboardEmbedRoute
   '/_dashboard/events': typeof DashboardEventsRoute
   '/_dashboard/users': typeof DashboardUsersRoute
@@ -80,13 +89,16 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/embed' | '/events' | '/users' | '/visitors'
+  fullPaths:
+    '/' | '/login' | '/actions' | '/embed' | '/events' | '/users' | '/visitors'
   fileRoutesByTo: FileRoutesByTo
-  to: '/login' | '/embed' | '/events' | '/users' | '/visitors' | '/'
+  to:
+    '/login' | '/actions' | '/embed' | '/events' | '/users' | '/visitors' | '/'
   id:
     | '__root__'
     | '/_dashboard'
     | '/login'
+    | '/_dashboard/actions'
     | '/_dashboard/embed'
     | '/_dashboard/events'
     | '/_dashboard/users'
@@ -122,6 +134,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardIndexRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/_dashboard/actions': {
+      id: '/_dashboard/actions'
+      path: '/actions'
+      fullPath: '/actions'
+      preLoaderRoute: typeof DashboardActionsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/_dashboard/embed': {
       id: '/_dashboard/embed'
       path: '/embed'
@@ -154,6 +173,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface DashboardRouteChildren {
+  DashboardActionsRoute: typeof DashboardActionsRoute
   DashboardEmbedRoute: typeof DashboardEmbedRoute
   DashboardEventsRoute: typeof DashboardEventsRoute
   DashboardUsersRoute: typeof DashboardUsersRoute
@@ -162,6 +182,7 @@ interface DashboardRouteChildren {
 }
 
 const DashboardRouteChildren: DashboardRouteChildren = {
+  DashboardActionsRoute: DashboardActionsRoute,
   DashboardEmbedRoute: DashboardEmbedRoute,
   DashboardEventsRoute: DashboardEventsRoute,
   DashboardUsersRoute: DashboardUsersRoute,

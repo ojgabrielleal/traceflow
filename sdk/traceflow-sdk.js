@@ -4,6 +4,7 @@
 	const DEVICE_TOKEN_STORAGE_KEY = 'traceflow_device_token';
 	const SESSION_ID_STORAGE_KEY = 'traceflow_session_id';
 	const DEFAULT_EVENTS_PATH = '/api/monitoring-events';
+	const DEFAULT_ACTIONS_PATH = '/api/monitored-actions/sdk';
 
 	const memoryStorage = {
 		deviceToken: null,
@@ -18,7 +19,10 @@
 		autoTrackPageView: true,
 		autoTrackPageLeave: true,
 		debug: false,
-		pageLeaveListenerAttached: false
+		pageLeaveListenerAttached: false,
+		actionsEndpoint: null,
+		monitoredActions: [],
+		actionListenerCleanups: []
 	};
 
 	function logDebug(message, details) {
@@ -275,6 +279,157 @@
 		state.pageLeaveListenerAttached = true;
 	}
 
+	function resolveActionsEndpoint(options) {
+		if (options.actionsEndpoint && typeof options.actionsEndpoint === 'string' && options.actionsEndpoint.trim()) {
+			return options.actionsEndpoint.trim();
+		}
+
+		if (options.apiBaseUrl && typeof options.apiBaseUrl === 'string' && options.apiBaseUrl.trim()) {
+			return options.apiBaseUrl.trim().replace(/\/+$/, '') + DEFAULT_ACTIONS_PATH;
+		}
+
+		if (state.endpoint && state.endpoint.indexOf(DEFAULT_EVENTS_PATH) !== -1) {
+			return state.endpoint.replace(DEFAULT_EVENTS_PATH, DEFAULT_ACTIONS_PATH);
+		}
+
+		return null;
+	}
+
+	function matchesUrlPattern(urlPattern) {
+		if (!urlPattern || typeof urlPattern !== 'string' || !urlPattern.trim()) {
+			return true;
+		}
+
+		if (!globalScope.location) {
+			return true;
+		}
+
+		const normalizedPattern = urlPattern.trim();
+		const currentPath = globalScope.location.pathname || '';
+		const currentHref = globalScope.location.href || '';
+
+		return currentPath.indexOf(normalizedPattern) !== -1 || currentHref.indexOf(normalizedPattern) !== -1;
+	}
+
+	function detachMonitoredActionListeners() {
+		state.actionListenerCleanups.forEach(function (cleanup) {
+			try {
+				cleanup();
+			} catch (error) {
+				logWarning('Falha ao remover listener de acao monitorada.', error);
+			}
+		});
+		state.actionListenerCleanups = [];
+	}
+
+	function attachMonitoredActionListeners(actions) {
+		detachMonitoredActionListeners();
+
+		if (!globalScope.document || typeof globalScope.document.addEventListener !== 'function') {
+			return;
+		}
+
+		if (!Array.isArray(actions) || actions.length === 0) {
+			return;
+		}
+
+		const triggerTypes = [];
+
+		actions.forEach(function (action) {
+			const type = (action && action.triggerType ? String(action.triggerType).trim().toLowerCase() : 'click');
+
+			if (triggerTypes.indexOf(type) === -1) {
+				triggerTypes.push(type);
+			}
+		});
+
+		triggerTypes.forEach(function (triggerType) {
+			const listener = function (event) {
+				const target = event && event.target && typeof event.target.closest === 'function' ? event.target : null;
+
+				if (!target) {
+					return;
+				}
+
+				actions.forEach(function (action) {
+					if (!action || !action.selector) {
+						return;
+					}
+
+					const actionTrigger = (action.triggerType ? String(action.triggerType).trim().toLowerCase() : 'click');
+
+					if (actionTrigger !== triggerType) {
+						return;
+					}
+
+					if (!matchesUrlPattern(action.urlPattern)) {
+						return;
+					}
+
+					try {
+						const matchedElement = target.closest(action.selector);
+
+						if (!matchedElement) {
+							return;
+						}
+
+						track('monitored_action', {
+							actionId: action.uuid || null,
+							actionName: action.name || null,
+							triggerType: actionTrigger,
+							selector: action.selector,
+							urlPattern: action.urlPattern || null
+						});
+					} catch (error) {
+						logWarning('Seletor invalido para acao monitorada: ' + action.selector, error);
+					}
+				});
+			};
+
+			globalScope.document.addEventListener(triggerType, listener, true);
+			state.actionListenerCleanups.push(function () {
+				globalScope.document.removeEventListener(triggerType, listener, true);
+			});
+		});
+	}
+
+	function loadRemoteMonitoredActions() {
+		if (!state.actionsEndpoint || !state.apiKey || typeof globalScope.fetch !== 'function') {
+			return Promise.resolve([]);
+		}
+
+		return globalScope.fetch(state.actionsEndpoint, {
+			method: 'GET',
+			headers: {
+				'Accept': 'application/json',
+				'X-API-Key': state.apiKey
+			}
+		})
+			.then(function (response) {
+				if (!response.ok) {
+					logWarning('Nao foi possivel carregar acoes monitoradas: HTTP ' + response.status);
+					return [];
+				}
+
+				return response.json();
+			})
+			.then(function (actions) {
+				if (!Array.isArray(actions)) {
+					return [];
+				}
+
+				state.monitoredActions = actions;
+				attachMonitoredActionListeners(actions);
+				logDebug('Acoes monitoradas carregadas.', { count: actions.length });
+
+				return actions;
+			})
+			.catch(function (error) {
+				logWarning('Falha ao buscar acoes monitoradas remotas.', error);
+				return [];
+			});
+	}
+
 	function init(config) {
 		const options = config || {};
 		const resolvedEndpoint = resolveEndpoint(options);
@@ -287,6 +442,7 @@
 		}
 
 		state.endpoint = resolvedEndpoint;
+		state.actionsEndpoint = resolveActionsEndpoint(options);
 		state.apiKey = typeof options.apiKey === 'string' && options.apiKey.trim() ? options.apiKey.trim() : null;
 		state.userId = options.userId || null;
 		state.autoTrackPageView = options.autoTrackPageView !== false;
@@ -301,6 +457,10 @@
 
 		if (state.autoTrackPageView) {
 			track('page_view');
+		}
+
+		if (options.autoLoadActions !== false) {
+			loadRemoteMonitoredActions();
 		}
 
 		return true;
@@ -340,14 +500,18 @@
 			globalScope.removeEventListener('pagehide', handlePageLeave);
 		}
 
+		detachMonitoredActionListeners();
+
 		state.initialized = false;
 		state.endpoint = null;
+		state.actionsEndpoint = null;
 		state.apiKey = null;
 		state.userId = null;
 		state.autoTrackPageView = true;
 		state.autoTrackPageLeave = true;
 		state.debug = false;
 		state.pageLeaveListenerAttached = false;
+		state.monitoredActions = [];
 		memoryStorage.deviceToken = null;
 		memoryStorage.sessionId = null;
 	}

@@ -77,3 +77,21 @@ Table api_keys {
     (active) [name: 'idx_api_keys_active']
   }
 }
+
+Table monitored_actions {
+  id bigint [pk, increment]
+  uuid uuid [not null, unique, default: `gen_random_uuid()`]
+  api_key_id uuid [not null, ref: > api_keys.uuid]
+  name varchar(120) [not null]
+  trigger_type varchar(30) [not null, default: 'click']
+  selector varchar(500) [not null]
+  url_pattern varchar(500)
+  active boolean [not null, default: true]
+  created_at timestamptz [not null, default: `NOW()`]
+  updated_at timestamptz [not null, default: `NOW()`]
+
+  indexes {
+    (api_key_id) [name: 'idx_monitored_actions_api_key_id']
+    (active) [name: 'idx_monitored_actions_active']
+  }
+}

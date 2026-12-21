@@ -6,6 +6,7 @@ import {
   Laptop,
   LogOut,
   Moon,
+  MousePointerClick,
   Sun,
   Users,
 } from 'lucide-react'
@@ -21,6 +22,7 @@ const NAV_ITEMS = [
   { to: '/events', label: 'Eventos', icon: Activity },
   { to: '/visitors', label: 'Visitantes', icon: Laptop },
   { to: '/users', label: 'Usuários', icon: Users },
+  { to: '/actions', label: 'Ações', icon: MousePointerClick },
   { to: '/embed', label: 'Incorporar', icon: Code2 },
 ] as const
 
