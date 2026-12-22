@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./traceflow-logo.svg" alt="traceflow" width="120" />
+  <img src="./traceflow-logo.svg" alt="traceflow" width="400"/>
 </p>
 
 # Documentação do traceflow
